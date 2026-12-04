@@ -44,6 +44,7 @@ const (
 	CategoryContextManipulation Category = "context-manipulation"
 	CategoryAtlas               Category = "atlas"
 	CategoryGapClosure          Category = "gap-closure"
+	CategoryDangerousFunction   Category = "dangerous_function"
 )
 
 // Match represents a single regex detection match.
@@ -80,7 +81,38 @@ type PatternDef struct {
 
 	// Description is a human-readable description of what the pattern detects
 	Description string
+
+	// Category is the detection category (optional, used for custom rules).
+	Category Category
+
+	// Languages restricts this pattern to specific languages.
+	// Empty (LangAny) means the pattern applies to all languages.
+	// Multiple languages can be specified (e.g., []Language{LangPython, LangJS}).
+	Languages []Language
 }
+
+// Language represents a programming or markup language for language-aware scanning.
+type Language string
+
+const (
+	LangAny     Language = "" // Matches all languages (default)
+	LangPython  Language = "python"
+	LangJS      Language = "javascript"
+	LangTS      Language = "typescript"
+	LangGo      Language = "go"
+	LangJava    Language = "java"
+	LangC       Language = "c"
+	LangCPP     Language = "cpp"
+	LangRuby    Language = "ruby"
+	LangPHP     Language = "php"
+	LangShell   Language = "shell"
+	LangYAML    Language = "yaml"
+	LangJSON    Language = "json"
+	LangXML     Language = "xml"
+	LangHTML    Language = "html"
+	LangSQL     Language = "sql"
+	LangGeneric Language = "generic"
+)
 
 // DetectionResult holds the results from scanning text with all patterns
 // in a category.

@@ -248,9 +248,12 @@ func TestShutdownTimeout(t *testing.T) {
 }
 
 // newTestRateLimiter creates a rate.Limiter with the given burst for testing.
-// This uses a high rate (1000/sec) so the burst is the effective limit.
+// The refill rate is one token per hour, so the burst is the effective limit
+// and tests are deterministic: no reliance on sub-millisecond scheduling
+// (Windows timer resolution could refill a 1000/sec bucket between the
+// exhaust call and the handler's Allow, turning an expected 429 into a 200).
 func newTestRateLimiter(burst int) *rate.Limiter {
-	return rate.NewLimiter(1000, burst)
+	return rate.NewLimiter(rate.Every(time.Hour), burst)
 }
 
 // Ensure JSON detection response still works with rate limiting in place

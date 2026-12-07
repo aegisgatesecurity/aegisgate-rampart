@@ -14,10 +14,10 @@ HTTPS MITM proxy · 571 regex patterns · Monitor & Block modes · Zero telemetr
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Version](https://img.shields.io/badge/version-v0.11.3-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-81.3%25-brightgreen.svg)](#test-coverage)
+[![Coverage](https://img.shields.io/badge/coverage-74.5%25-brightgreen.svg)](#test-coverage)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml)
 [![Security Comprehensive](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security-comprehensive.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security-comprehensive.yml)
-[![Tests](https://img.shields.io/badge/tests-95%20files%20%7C%2029%20packages-blue.svg)](#test-coverage)
+[![Tests](https://img.shields.io/badge/tests-115%20files%20%7C%2032%20packages-blue.svg)](#test-coverage)
 [![Load Tests](https://img.shields.io/badge/load%20tests-7%20k6%20scenarios-success.svg)](#load-testing)
 [![Crash Rate](https://img.shields.io/badge/crash%20rate-0.0000%25-success.svg)](#load-testing)
 [![Throughput](https://img.shields.io/badge/throughput-235%20RPS-blue.svg)](#load-testing)
@@ -386,7 +386,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 - **🔒 26 Synced Regex Patterns** — 11 secret patterns (Slack, Azure, Cloudflare, Docker, GCP, Kubernetes, etc.) + 13 compliance patterns (SSTI, eval/atob, model theft, data exfil, safety bypass). Pattern count: 297→571.
 - **🐳 CGO Docker Build** — Dockerfile rewritten for CGO + ONNX Runtime. *ML detection withdrawn 2026-11-23; model no longer shipped.*
 - **🧪 Conformance Infrastructure** — Normalization conformance test suite + adversarial evasion suite (4,050 tests) tracked in CI.
-- **🧪 Test coverage** — 95 test files, 29 packages, 1,412 test functions, 81.3% filtered coverage, all passing with `-race`.
+- **🧪 Test coverage** — 115 test files, 32 packages, 1,627 test functions, 74.5% mean per-package coverage, all passing with `-race`.
 
 </details>
 
@@ -395,7 +395,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 
 - **🔒 23 New SOC Detection Patterns** — SWIFT/BIC banking codes (3 patterns), CPT/HCPCS medical billing codes (11 patterns), and OT/ICS protocol patterns (9 patterns: Modbus, DNP3, OPC-UA). Parity with Platform v4.1.0 and Lens v0.3.1.
 - **🔧 Go 1.26.6** — Runtime bump from Go 1.25.0, fixes 5 stdlib vulnerabilities.
-- **🧪 Test coverage** — 95 test files, 29 packages, all passing with `-race`.
+- **🧪 Test coverage** — 115 test files, 32 packages, all passing with `-race`.
 
 </details>
 
@@ -408,7 +408,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 - **📊 Anonymized Metrics** — Opt-in privacy-preserving telemetry. Domain hashed with SHA-256, timestamps rounded to hour, only false positives reported.
 - **🔔 Webhook Notifications** — Configurable webhook integration for detection alerts. Custom headers, multiple endpoints.
 - **📦 Enterprise Features** — Config hash verification, cosign signing support, self-hosted LLM configuration, batch scanning.
-- **✅ 81.3% test coverage** (95 test files, 29 packages, 7 k6 load tests, 0.0000% crash rate at 2,000+ concurrent users).
+- **✅ 74.5% test coverage** (115 test files, 32 packages, 7 k6 load tests, 0.0000% crash rate at 2,000+ concurrent users).
 
 </details>
 
@@ -416,9 +416,9 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 
 | Metric | Value |
 |--------|-------|
-| Test files | 95 |
-| Packages tested | 29 |
-| Filtered coverage | 81.3% |
+| Test files | 115 |
+| Packages tested | 32 |
+| Mean per-package coverage | 74.5% |
 | Load test scenarios | 7 (k6) |
 | Crash rate | 0.0000% |
 | Peak concurrent users | 2,000+ |

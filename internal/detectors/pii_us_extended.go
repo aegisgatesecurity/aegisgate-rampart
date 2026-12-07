@@ -30,7 +30,7 @@ var PIIUSExtendedPatterns = []PatternDef{
 	{
 		Name:        "pii_phone_intl_loose",
 		Severity:    SeverityMedium,
-		Regex:       `\b\+?\d[\d\s\-()]{6,12}\d\b`,
+		Regex:       `\+\d[\d\s\-()]{6,12}\d|\b\d{3}[\s\-()]\d{3,4}[\s\-()]?\d{3,4}\b`,
 		Description: "International phone number (loose: digits with separators)",
 	},
 	{

@@ -53,7 +53,7 @@ var PIIInternationalPatterns = []PatternDef{
 	{
 		Name:        "pii_bip39_seed",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)\b(?:seed\s+phrase|mnemonic(?:\s+phrase)?|recovery\s+words?|bip39)\s*[:=]?\s*([a-z]{3,8}(?:\s+[a-z]{3,8}){11,23})\b`,
+		Regex:       `(?i)(?:seed[\s-]?phrase|mnemonic(?:\s+code)?|recovery[\s-]?phrase|BIP39|wallet[\s-]?(?:seed|recovery))\s*[:=]?\s*(?:[a-z]{3,8}\s+){11,23}[a-z]{3,8}\b`,
 		Description: "BIP39 cryptocurrency seed phrase (12 or 24 words)",
 	},
 	{

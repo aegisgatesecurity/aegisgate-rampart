@@ -30,7 +30,7 @@ var PIIUSCorePatterns = []PatternDef{
 	{
 		Name:        "pii_phone",
 		Severity:    SeverityMedium,
-		Regex:       `(?:\+?\d{1,3}[-.\s]?)?\b\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}\b`,
+		Regex:       `(?:\+\d{1,3}[-.\s]\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})|(?:\(?\d{3}\)?[-.\s]\d{3}[-.\s]?\d{4})`,
 		Description: "US phone number (10 digits with optional +1 prefix)",
 	},
 	{

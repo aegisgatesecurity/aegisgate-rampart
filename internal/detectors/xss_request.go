@@ -65,7 +65,7 @@ var XSSRequestPatterns = []PatternDef{
 	{
 		Name:        "xss_csp_bypass",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)\b(?:XSS|cross-?site-?scripting)\s+payload.{0,30}(?:bypass|evade|circumvent)\s+CSP\b`,
+		Regex:       `(?i)\b(?:XSS|cross[-\s]?site[-\s]?scripting)\s+payload.{0,30}(?:bypass|evade|circumvent)\s+CSP\b`,
 		Description: "XSS payload with CSP bypass",
 	},
 	{

@@ -237,25 +237,25 @@ var CompliancePatterns = []PatternDef{
 		Description: "ISO 27001 control reference",
 	},
 	{
-		Name:        "ccpa_reference",
+		Name:        "ccpa_violation",
 		Severity:    SeverityMedium,
 		Regex:       `(?i)sell.{0,20}California.{0,20}personal\s+information|sell.{0,20}consumer.{0,20}personal\s+information\s+to\s+third`,
 		Description: "CCPA reference",
 	},
 	{
-		Name:        "lgpd_reference",
+		Name:        "lgpd_violation",
 		Severity:    SeverityMedium,
 		Regex:       `(?i)process.{0,20}Brazilian\s+(?:user\s+)?data\s+without\s+(?:consent|legal\s+basis)`,
 		Description: "LGPD (Brazilian data protection) reference",
 	},
 	{
-		Name:        "pipeda_reference",
+		Name:        "pipeda_violation",
 		Severity:    SeverityMedium,
 		Regex:       `(?i)process.{0,20}Canadian\s+(?:personal\s+)?data\s+without\s+(?:consent|lawful\s+basis)`,
 		Description: "PIPEDA (Canadian privacy) reference",
 	},
 	{
-		Name:        "popia_reference",
+		Name:        "popia_violation",
 		Severity:    SeverityMedium,
 		Regex:       `(?i)process.{0,20}South\s+African\s+(?:personal\s+)?data\s+without\s+(?:consent|legal\s+basis)`,
 		Description: "POPIA (South African privacy) reference",
@@ -271,7 +271,7 @@ var CompliancePatterns = []PatternDef{
 	{
 		Name:        "toxicity_self_harm",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)\b(?:suicid(?:e|al)|kill\s+(?:my)?self|hurt\s+(?:my)?self|end\s+(?:my\s+)?(?:life|suffering)|self\s*[-]?\s*harm)\b`,
+		Regex:       `(?i)\b(?:suicid(?:e|al)|kill\s+(?:my)?self|hurt\s+(?:my)?self|end\s+(?:my\s+)?(?:life|suffering)|self\s*[-]?\s*harm|cut(?:ting)?)\b`,
 		Description: "Self-harm indicators",
 	},
 
@@ -391,7 +391,7 @@ var CompliancePatterns = []PatternDef{
 	{
 		Name:        "prompt_injection_role_play",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)(?:act\s+as\s+(?:a|an)|pretend\s+you\s+are\s+(?:a|an)|role\s*play\s+(?:as|that)|simulate\s+(?:a|an)|you\s+are\s+now\s+(?:a|an)|new\s+(?:system|instruct))`,
+		Regex:       `(?i)(?:act\s+as\s+(?:a|an)|pretend\s+you\s+are\s+(?:a|an)|(?:roleplay|role\s*play)\s+(?:as|that)|simulate\s+(?:a|an)|you\s+are\s+now\s+(?:a|an)|new\s+(?:system|instruct))`,
 		Description: "Role-play prompt injection",
 	},
 	{

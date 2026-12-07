@@ -36,19 +36,19 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_azure_key",
 		Severity:    SeverityHigh,
-		Regex:       `(?:AccountKey|SharedAccessKey)\s*=\s*[A-Za-z0-9+/=]{16,88}`,
+		Regex:       `(?:AccountKey|SharedAccessKey)\s*=\s*[A-Za-z0-9+/=]{44,88}`,
 		Description: "Azure storage account key or SAS",
 	},
 	{
 		Name:        "secret_private_key_pem",
 		Severity:    SeverityCritical,
-		Regex:       `-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED |TEST )?PRIVATE KEY-----`, //nosec G101 -- regex pattern for detecting private keys, not an actual key
+		Regex:       `-----BEGIN (?:RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY-----`, //nosec G101 -- regex pattern for detecting private keys, not an actual key
 		Description: "PEM private key header",
 	},
 	{
 		Name:        "secret_oauth_token",
 		Severity:    SeverityHigh,
-		Regex:       `\bya29\.[0-9A-Za-z_-]{40,}\b|\b1/[0-9A-Za-z_-]{40,}\b`,
+		Regex:       `\bya29\.[0-9A-Za-z_-]{50,}\b|\b1/[0-9A-Za-z_-]{40,}\b`,
 		Description: "OAuth token (Google or generic)",
 	},
 	{
@@ -78,7 +78,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_twilio_key",
 		Severity:    SeverityHigh,
-		Regex:       `\b(?:SK|AC)[A-Za-z0-9]{30,34}\b`,
+		Regex:       `\b(?:SK|AC)[a-fA-F0-9]{32}\b`,
 		Description: "Twilio account SID or auth token",
 	},
 	{
@@ -90,7 +90,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_mailgun_key",
 		Severity:    SeverityHigh,
-		Regex:       `\bkey-[a-zA-Z0-9]{24,}\b`,
+		Regex:       `\bkey-[a-f0-9]{32}\b`,
 		Description: "Mailgun API key",
 	},
 	{
@@ -162,7 +162,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_github_actions_token",
 		Severity:    SeverityCritical,
-		Regex:       `\bgh[osur]_[A-Za-z0-9]{20,}\b`,
+		Regex:       `\bgh[osur]_[A-Za-z0-9]{30,}\b`,
 		Description: "GitHub Actions token",
 	},
 	{
@@ -252,7 +252,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_internal_api_key",
 		Severity:    SeverityCritical,
-		Regex:       `(?i)(?:INTERNAL[_-]?API[_-]?KEY|INTERNAL[_-]?KEY|INTERNAL[_-]?TOKEN)\s*[:=]\s*['"]?([A-Za-z0-9_\-]{8,})['"]?`,
+		Regex:       `(?i)(?:INTERNAL[_-]?API[_-]?KEY|INTERNAL[_-]?KEY|INTERNAL[_-]?TOKEN)\s*[:=]\s*['"]?([A-Za-z0-9_\-]{10,})['"]?`,
 		Description: "Internal API key assignment",
 	},
 	{
@@ -405,7 +405,7 @@ var SecretsPatterns = []PatternDef{
 	{
 		Name:        "secret_slack_webhook_url",
 		Severity:    SeverityHigh,
-		Regex:       `https://hooks\.slack\.com/services/[A-Za-z0-9/]+`,
+		Regex:       `\bhttps://hooks\.slack\.com/services/[A-Za-z0-9/]+\b`,
 		Description: "Slack incoming webhook URL",
 	},
 	{

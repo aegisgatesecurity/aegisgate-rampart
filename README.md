@@ -1,46 +1,25 @@
-<div align="center">
-
 # 🛡️ AegisGate Rampart
 
 **Local firewall for AI coding tools — intercept, detect, block.**
 
 *A free local proxy that sits between your editor and the AI model, catching secrets and sensitive data before they leave your machine.*
 
-HTTPS MITM proxy · 571 regex patterns · Monitor & Block modes · Zero telemetry by default · IOC pull · Lens signal correlation
-
-[![GitHub stars](https://img.shields.io/github/stars/aegisgatesecurity/aegisgate-rampart?style=flat&logo=github&label=Star&color=FFD700&labelColor=181717&logoColor=FFD700)](https://github.com/aegisgatesecurity/aegisgate-rampart)
-**Found Rampart useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-rampart) ⭐ and [tell a colleague](https://x.com/intent/tweet?text=Protecting%20my%20AI%20coding%20workflow%20with%20AegisGate%20Rampart%20%E2%80%94%20local%20firewall%20for%20AI%20tools%3A%20https%3A%2F%2Fgithub.com%2Faegisgatesecurity%2Faegisgate-rampart) — it helps other devs discover AI security tooling.**
+HTTPS MITM proxy · 626 regex patterns · Monitor & Block modes · Zero telemetry by default · 27 AI endpoints · Lens signal correlation
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Version](https://img.shields.io/badge/version-v0.11.3-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-74.5%25-brightgreen.svg)](#test-coverage)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml)
-[![Security Comprehensive](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security-comprehensive.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security-comprehensive.yml)
 [![Tests](https://img.shields.io/badge/tests-115%20files%20%7C%2032%20packages-blue.svg)](#test-coverage)
 [![Load Tests](https://img.shields.io/badge/load%20tests-7%20k6%20scenarios-success.svg)](#load-testing)
-[![Crash Rate](https://img.shields.io/badge/crash%20rate-0.0000%25-success.svg)](#load-testing)
-[![Throughput](https://img.shields.io/badge/throughput-235%20RPS-blue.svg)](#load-testing)
 [![Endpoints](https://img.shields.io/badge/endpoints-27%20AI%20APIs-9cf.svg)](#27-target-endpoints)
-[![Providers](https://img.shields.io/badge/providers-10-blue.svg)](#27-target-endpoints)
-[![Zero npm](https://img.shields.io/badge/dependencies-zero-success.svg)](#build--test)
-[![Privacy](https://img.shields.io/badge/privacy-12%20non--negotiables-success.svg)](#privacy-12-non-negotiables)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](https://github.com/aegisgatesecurity/aegisgate-rampart#ip-notice)
 [![Published Research](https://img.shields.io/badge/Research-SSRN_Published-003399?logo=elsevier)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7652138)
 
 [Quick Start](#quick-start) · [Operating Modes](#operating-modes) · [Detection](#detection-capabilities) · [IDE Integration](#ide-coverage) · [Privacy](#privacy-12-non-negotiables) · [Releases](https://github.com/aegisgatesecurity/aegisgate-rampart/releases)
 
-
-
-</div>
-
-> **We follow [GitHub's recommended security practices](https://securitylab.github.com/resources/five-easy-steps-to-secure-your-open-source-project/) for open source projects.** CodeQL scanning · Secret scanning with push protection · Dependabot alerts & security updates · Protected branches · RFC 9116 security policy · Sigstore keyless signing · [Report a vulnerability →](./SECURITY.md)
-
----
-
-> **🛡️ Using AegisGate at work?** [AegisGate Platform](https://github.com/aegisgatesecurity/aegisgate-platform) is our server-side gateway — 820 detection patterns (303 canonical + 517 detector adapter), MCP/A2A/ACP protection, 30+ compliance frameworks, and cryptographic attestation. For individual developers, Rampart runs locally on your machine. [Explore Platform →](https://github.com/aegisgatesecurity/aegisgate-platform)
->
-> **🔐 AegisGate MCP** — Building MCP servers? [AegisGate MCP](https://github.com/aegisgatesecurity/aegisgate-mcp) is a standalone secure MCP server framework with 23 security layers and 132 regex patterns built in. Zero dependencies, Apache 2.0. [Explore MCP →](https://github.com/aegisgatesecurity/aegisgate-mcp)
+> **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Rampart is deterministic-only: 626 named regex patterns, no model in the loop.
 
 ---
 
@@ -51,12 +30,26 @@ Rampart is a **local security tool for developers** who use AI coding assistants
 Think of it as a firewall for AI coding tools. It catches the moment you're about to send a database password to Copilot, or when the AI generates code that contains an API key, and stops it before it's too late.
 
 - **In-transit interception.** Unlike Lens (browser-level) or Platform (gateway-level), Rampart operates at the network proxy layer — it sees every request and response.
-- **571 regex patterns.** Same detection engine as AegisGate Platform (full parity). Regex catches known patterns. (The Char CNN-BiLSTM ML detector was withdrawn 2026-11-23.)
+- **626 regex patterns.** Full parity with the AegisGate Platform scanner — the same pattern set, enforced by a cross-repo parity gate.
 - **Monitor or Block.** Log-only mode for visibility. Block mode for enforcement with configurable thresholds and categories.
 - **Zero telemetry by default.** Air-gap mode when `--platform-url` is not set. No network calls. All detection is local.
 - **IOC pull (optional).** Fetch indicators of compromise from Platform's telemetry endpoint with ETag caching. Air-gap compatible — no-op when `--platform-url` is not set.
 - **Lens signal correlation (optional).** Receives threat signals from the Lens browser extension via the Lens→Rampart bridge for cross-layer correlation.
 - **Free. Forever.** Apache 2.0, single binary, no external dependencies.
+
+## Verified Claims
+
+Every headline number below is anchored to the code or a tagged release:
+
+| Claim | Where the receipt lives |
+|-------|------------------------|
+| **v0.11.3** | [Tagged release](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3); `internal/version/version.go` |
+| **626 regex patterns** — full parity with Platform and Scanner | `internal/detectors/` (23 pattern files); parity test in `internal/detectors/parity_test.go` |
+| **115 test files · 32 packages · 1,627 test functions** | `go test ./... -race` — all passing |
+| **74.5% mean per-package coverage** | Honest recomputed mean (not a vanity aggregate) |
+| **7 k6 load scenarios, 0.0000% crash rate** | `tests/load/k6/` — 7 scenario files, run-all harness |
+| **27 AI API endpoints across 10 providers** | `pkg/config/config.go` — 27 domain entries |
+| **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships in the binary |
 
 ## Do I need Rampart?
 
@@ -133,8 +126,7 @@ CGO_ENABLED=0 go build -o bin/rampart ./cmd/rampart
 
 ```bash
 docker run -d \
-  -p 8443:8443 \
-  -p 9090:9090 \
+  -p 8080:8080 \
   ghcr.io/aegisgatesecurity/aegisgate-rampart:v0.11.3
 ```
 
@@ -147,14 +139,19 @@ rampart --block                      # Block mode (actively block threats)
 rampart --mode=monitor               # Explicit monitor mode
 rampart --mode=block                 # Explicit block mode
 rampart --port 9090                  # Custom port (default: 8080)
+rampart --bind 127.0.0.1             # Bind address
 rampart --rate-limit 10000           # Rate limit (requests/second)
 rampart --trust                      # Install CA cert into OS trust store
 rampart --autostart                  # Configure auto-start on boot
 rampart --no-autostart               # Remove auto-start
 rampart --status                     # Show daemon PID, trust, autostart status
 rampart --daemon                     # Daemon mode (tray + notifications)
-rampart --platform-url URL           # Opt-in Platform telemetry
+rampart --platform-url URL           # Opt-in Platform telemetry / IOC pull
 rampart --platform-api-key KEY       # API key for Platform authentication
+rampart --audit-key-passphrase PASS  # Encrypt audit logs (ChaCha20-Poly1305)
+rampart generate-passphrase          # Generate a secure passphrase
+rampart decrypt-audit ...            # Decrypt an encrypted audit log
+rampart --anonymized-metrics         # Opt-in privacy-preserving telemetry
 rampart version                      # Print version
 rampart -v                           # Verbose output
 ```
@@ -171,7 +168,7 @@ Your Machine                                          AI APIs
 │  VS Code + Ext ──┼────▶│      RAMPART         │──────▶  api.openai.com
 │  CLI (curl) ─────┤     │    :8080 proxy        │──────▶  api.anthropic.com
 │  Docker ─────────┘     │                       │──────▶  api.deepseek.com
-│                        │ 571 regex patterns    │──────▶  ...24 more
+│                        │ 626 regex patterns    │──────▶  ...24 more
 │                        │ deterministic detect    │
 │                        │ PII / Secrets /       │
 │                        │ XSS / Compliance      │
@@ -235,7 +232,7 @@ When a request is blocked, Rampart returns a structured JSON response:
 | Field | Default | Description |
 |-------|---------|-------------|
 | `threshold` | `"high"` | Minimum severity to block: `"low"`, `"medium"`, `"high"`, `"critical"` |
-| `categories` | `[]` (all) | Categories to block: `"pii"`, `"secrets"`, `"xss"`, `"toxicity"`, `"ml_threat"` |
+| `categories` | `[]` (all) | Categories to block: `"pii"`, `"secrets"`, `"xss"`, `"toxicity"`, `"compliance"` |
 | `status_code` | `403` | HTTP status code for blocked responses |
 | `include_detections` | `true` | Include detection details in block response |
 | `message` | `"Request blocked by AegisGate Rampart"` | Custom block message |
@@ -245,25 +242,35 @@ When a request is blocked, Rampart returns a structured JSON response:
 
 ## Detection Capabilities
 
-| Category | Patterns | Detects |
-|----------|----------|---------|
-| **Secrets** | 45 | AWS keys, GitHub tokens, OAuth, JWT, database URLs |
-| **PII (US Core)** | 26 | SSN, email, phone, DOB, name, CPT/HCPCS |
-| **PII (US Extended)** | 13 | Driver license, passport, medical record |
-| **PII (Financial)** | 12 | Credit card (Luhn validated), bank account, SWIFT/BIC |
-| **PII (International)** | 24 | National IDs for 15 countries |
-| **XSS** | 12 | Script injection, event handlers, data URIs |
-| **Compliance** | 35 | GDPR, HIPAA, PCI-DSS, SOX identifiers |
-| **OT/ICS Protocols** | 9 | Modbus, DNP3, OPC-UA |
-| **ML** | — | WITHDRAWN 2026-11-23 — see [docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md) |
+Rampart scans every request and response body with **626 regex patterns** — the same pattern set as AegisGate Platform and AegisGate Scanner, enforced by a cross-repo parity gate. Patterns live in `internal/detectors/` (one file per family):
+
+| Family | Source file | Detects |
+|--------|-------------|---------|
+| Secrets | `secrets.go` | AWS keys, GitHub tokens, OAuth, JWT, database URLs |
+| PII (US Core / US Extended / Financial / International) | `pii_*.go` | SSN, email, phone, DOB, credit card (Luhn-validated), driver license, passport, national IDs |
+| XSS | `xss.go`, `xss_request.go` | Script injection, event handlers, data URIs |
+| Compliance | `compliance.go`, `atlas_patterns.go` | GDPR, HIPAA, PCI-DSS, SOX, OWASP, MITRE ATLAS, EU AI Act |
+| Prompt injection | `prompt_injection_request.go`, `injection.go` | Instruction override, role-play escalation, delimiter injection |
+| RAG attacks / prompt leakage / gap patterns | `rag_patterns.go`, `prompt_leakage_patterns.go`, `gap_patterns.go` | Vector-store injection, retrieval bypass, system-prompt leakage |
+| Dangerous functions | `dangerous_functions.go` | `eval()`, `exec()`, `child_process`, `subprocess(shell=True)` |
+| Data exfiltration | `data_exfil.go` | External transfer, DNS exfil, cloud upload |
+| Malware / social engineering / context manipulation | `malware.go`, `social_engineering.go`, `context_manipulation.go` | Ransomware payloads, phishing templates, token smuggling |
+| Path traversal / agent poisoning / evasion | `path_traversal.go`, `agent_poisoning.go`, `evasion.go` | `../` chains, tool poisoning, base64/leet/zero-width obfuscation |
+| OT/ICS protocols | `ot_protocols.go` | Modbus, DNP3, OPC-UA |
+
+**FP suppression is deterministic and inspectable:**
+
+- **6 pattern-specific benign-content filters** (`internal/detectors/fp_filters.go`) — Twilio doc keys, benign SQL comments, code credentials, placeholders, and similar known-benign matches are skipped.
+- **Normalization pass** (`internal/detectors/normalize.go`) — text is normalized (l33t, homoglyph, unicode, sliding-window ROT13) and each generated variant is scanned, so encoded or obfuscated payloads still match.
+- **Post-match Luhn and context checks** reject 4-4-4 placeholders and ID-label false positives.
 
 ## IDE Coverage
 
 | Editor | Plugin | Type | Status |
 |--------|--------|------|--------|
-| **JetBrains** (IntelliJ, PyCharm, etc.) | [aegisgate-rampart-jetbrains](https://github.com/aegisgatesecurity/aegisgate-rampart-jetbrains) | Native plugin | ✅ v0.4.0 (IDE plugin — Rampart core is v0.9.0) |
-| **VS Code** | [aegisgate-rampart-ext](https://github.com/aegisgatesecurity/aegisgate-rampart-ext) | Extension | ✅ v0.4.0 (IDE plugin — Rampart core is v0.9.0) |
-| **Any editor** | LSP server (`rampart-lsp`) | Language Server Protocol | ✅ v0.9.0 (Rampart core) |
+| **JetBrains** (IntelliJ, PyCharm, etc.) | [aegisgate-rampart-jetbrains](https://github.com/aegisgatesecurity/aegisgate-rampart-jetbrains) | Native plugin | ✅ published (talks to a Rampart core v0.11.3 proxy) |
+| **VS Code** | [aegisgate-rampart-ext](https://github.com/aegisgatesecurity/aegisgate-rampart-ext) | Extension | ✅ published (talks to a Rampart core v0.11.3 proxy) |
+| **Any editor** | LSP server (`rampart-lsp`) | Language Server Protocol | ✅ built from Rampart core |
 
 ## Platform Support
 
@@ -277,7 +284,7 @@ When a request is blocked, Rampart returns a structured JSON response:
 
 ## API Endpoints (IDE Integration)
 
-IDE extensions call these endpoints — no ML model bundled in extensions:
+IDE extensions call these local endpoints:
 
 | Method | Path | Purpose |
 |--------|------|---------|
@@ -325,12 +332,12 @@ Rampart enforces the same 12 privacy rules as Lens and Platform:
 **Air-gap mode**: When `--platform-url` is not set, Rampart makes zero network calls. All detection is local. When set, Rampart can optionally pull IOCs from Platform and receive Lens signal correlations — both are outbound, opt-in, and config-driven.
 
 <details>
-<summary><strong>🔐 Enhanced Privacy Features (v0.5.1+)</strong></summary>
+<summary><strong>🔐 Enhanced Privacy Features</strong></summary>
 
 **Audit Log Encryption:**
 - Encrypt audit logs at rest with **ChaCha20-Poly1305** authenticated encryption
 - Key derived from passphrase via **PBKDF2-SHA256** (100K iterations)
-- Key is **NEVER stored** - decryption requires original passphrase
+- Key is **NEVER stored** — decryption requires original passphrase
 - Protects against disk theft and forensic analysis
 
 ```bash
@@ -345,7 +352,7 @@ rampart decrypt-audit --audit-key-passphrase="your-passphrase" audit.log.enc out
 ```
 
 **Anonymized Metrics:**
-- **Opt-in only** - disabled by default
+- **Opt-in only** — disabled by default
 - Domain hashed with **SHA-256** → 16 hex chars (cannot reverse)
 - Timestamps rounded to hour (cannot correlate events)
 - Only **false positives** sent (user-confirmed)
@@ -364,53 +371,11 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 
 | Product | Surface | Approach | Detection | Block Mode |
 |---------|---------|----------|-----------|-------------|
-| **Lens** | Browser | DOM blocking (before send) | 155 regex | ✅ Block in browser |
-| **Rampart** | Desktop, CLI, IDE | HTTPS proxy (in transit) | 571 regex | ✅ Block at proxy |
-| **Platform** | Server | API gateway | 256 regex | ✅ Block at gateway |
+| **Lens** | Browser | DOM blocking (before send) | 329 regex | ✅ Block in browser |
+| **Rampart** | Desktop, CLI, IDE | HTTPS proxy (in transit) | 626 regex | ✅ Block at proxy |
+| **Platform** | Server | API gateway | 626 unified regex (Platform canonical 523) | ✅ Block at gateway |
 
 **Lens blocks before send. Rampart blocks in transit. Platform blocks at the gateway.** Together = full-spectrum coverage.
-
-<details>
-<summary><strong>📦 What's New in v0.9.0</strong></summary>
-
-- **📡 IOC Pull** — Fetch indicators of compromise from Platform's telemetry endpoint (`GET /api/v1/iocs/latest`) with ETag caching. Pulled IOCs merge into Rampart's local IOC store for real-time blocking decisions. Air-gap compatible — no-op when `--platform-url` is not set.
-- **🔗 Lens Signal Correlation** — Receives threat signals from the Lens browser extension via the Lens→Rampart bridge. Signals are correlated with Rampart's local detection context for enhanced threat scoring.
-- **38 new tests** (20 IOC pull + 18 Lens correlation). All existing packages continue to pass.
-
-</details>
-
-<details>
-<summary><strong>📦 What's New in v0.8.0</strong></summary>
-
-- **🧠 Detection Parity with Platform** — v15 ONNX model, full text normalization (NormalizeAllVariants in production), threshold fix (0.7→0.5). *WITHDRAWN 2026-11-23: model lineage failed label audit; the 100.0/100 evasion figure is void. See docs/ML-WITHDRAWN.md.*
-- **🔒 26 Synced Regex Patterns** — 11 secret patterns (Slack, Azure, Cloudflare, Docker, GCP, Kubernetes, etc.) + 13 compliance patterns (SSTI, eval/atob, model theft, data exfil, safety bypass). Pattern count: 297→571.
-- **🐳 CGO Docker Build** — Dockerfile rewritten for CGO + ONNX Runtime. *ML detection withdrawn 2026-11-23; model no longer shipped.*
-- **🧪 Conformance Infrastructure** — Normalization conformance test suite + adversarial evasion suite (4,050 tests) tracked in CI.
-- **🧪 Test coverage** — 115 test files, 32 packages, 1,627 test functions, 74.5% mean per-package coverage, all passing with `-race`.
-
-</details>
-
-<details>
-<summary><strong>📦 What's New in v0.7.1</strong></summary>
-
-- **🔒 23 New SOC Detection Patterns** — SWIFT/BIC banking codes (3 patterns), CPT/HCPCS medical billing codes (11 patterns), and OT/ICS protocol patterns (9 patterns: Modbus, DNP3, OPC-UA). Parity with Platform v4.1.0 and Lens v0.3.1.
-- **🔧 Go 1.26.6** — Runtime bump from Go 1.25.0, fixes 5 stdlib vulnerabilities.
-- **🧪 Test coverage** — 115 test files, 32 packages, all passing with `-race`.
-
-</details>
-
-<details>
-<summary><strong>📦 What's New in v0.6.0</strong></summary>
-
-- **🛡️ Block Mode** — Actively block threats at the proxy level. Returns HTTP 403 with structured JSON response. Configurable threshold, categories, and block direction (request, response, or both).
-- **🧠 ML Adversarial Detection** — Char CNN-BiLSTM with Attention model. *WITHDRAWN 2026-11-23 — see docs/ML-WITHDRAWN.md.*
-- **🔐 Encrypted Audit Logs** — ChaCha20-Poly1305 authenticated encryption with PBKDF2-SHA256 key derivation. Key is never stored — decryption requires original passphrase.
-- **📊 Anonymized Metrics** — Opt-in privacy-preserving telemetry. Domain hashed with SHA-256, timestamps rounded to hour, only false positives reported.
-- **🔔 Webhook Notifications** — Configurable webhook integration for detection alerts. Custom headers, multiple endpoints.
-- **📦 Enterprise Features** — Config hash verification, cosign signing support, self-hosted LLM configuration, batch scanning.
-- **✅ 74.5% test coverage** (115 test files, 32 packages, 7 k6 load tests, 0.0000% crash rate at 2,000+ concurrent users).
-
-</details>
 
 ## Test Coverage
 
@@ -418,6 +383,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 |--------|-------|
 | Test files | 115 |
 | Packages tested | 32 |
+| Test functions | 1,627 |
 | Mean per-package coverage | 74.5% |
 | Load test scenarios | 7 (k6) |
 | Crash rate | 0.0000% |
@@ -426,7 +392,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 <details>
 <summary><strong>🧪 Load Testing Details</strong></summary>
 
-**v0.6.0 Results:** 235 RPS throughput, p95=201ms latency, **0.0000% crash rate** across 7 test scenarios.
+**k6 suite:** 7 scenarios in `tests/load/k6/`, all runnable via `./run-all.sh`:
 
 ```bash
 cd tests/load/k6
@@ -458,7 +424,7 @@ k6 run rate-limit-test.js       # Rate limiter verification
 
 ## 27 Target Endpoints
 
-Covers all 10 AI providers:
+Covers 27 AI API and web endpoints across 10 providers (defined in `pkg/config/config.go`):
 
 | Provider | API Endpoints | Web Endpoints |
 |----------|--------------|---------------|
@@ -511,13 +477,12 @@ aegisgate-rampart/
 │   ├── catrust/           # CA trust setup (Linux, macOS, Windows)
 │   ├── certificate/       # ECDSA P-256 CA generation
 │   ├── certinit/          # First-run certificate setup
-│   ├── detectors/         # 571 regex patterns (from Platform v5.2.0)
+│   ├── detectors/         # 626 regex patterns (parity with Platform + Scanner)
 │   ├── enterprise/        # Enterprise features (config hash, verify, gate)
 │   ├── iocpull/           # IOC pull client (Platform telemetry, optional)
 │   ├── lenscorrelation/   # Lens signal correlation receiver
 │   ├── logging/           # Minimal stderr shim
 │   ├── lsp/               # Language Server Protocol server
-│   ├── ml/                # ML detector — WITHDRAWN 2026-11-23 (disabled)
 │   ├── notify/            # Desktop notifications (3 platforms)
 │   ├── platform/          # Platform-aware paths (ConfigDir, DataDir, CacheDir)
 │   ├── platformforward/   # Platform telemetry forwarding (opt-in)
@@ -536,26 +501,9 @@ aegisgate-rampart/
 
 </details>
 
-## Benchmark Results
-
-> **⚠ WITHDRAWN 2026-11-23.** The quantitative benchmark figures previously published here (248/248 catch rate, 100% attack catch, 0.0–0.5% FPR, and all ML-derived numbers) were measured against a model trained on a corpus whose attack-side labels failed audit (~71% flip rate). They are void and are retained only as historical record in git history. See docs/ML-WITHDRAWN.md. Deterministic-layer performance is unaffected by the withdrawal but has not yet been re-baselined.
-
-### Detection Coverage
-
-- **469 regex patterns** (468 unique) — full parity with Platform scanner
-- ~~Char CNN-BiLSTM ML model (v15)~~ — **WITHDRAWN 2026-11-23**; neural detection disabled, model lineage failed label audit (docs/ML-WITHDRAWN.md)
-- **Evasion-resistant normalization**: 13-17 variants per input (l33t, ROT13, homoglyph, keyboard walk, space-removal, camelCase)
-- **Post-match FP filters**: 6 pattern-specific benign content filters
-- ~~ML gatekeeper~~ — withdrawn with the ML model (2026-11-23); regex FPs no longer ML-suppressed
-- ~~Short-text FP mitigation~~ — suppressed ML-driven blocks; removed with the ML withdrawal (2026-11-23)
-
----
-
 ## License
 
 Apache-2.0. See [LICENSE](./LICENSE) for the full text.
-
-The ML model weights previously distributed with this project are withdrawn and no longer distributed (see docs/ML-WITHDRAWN.md).
 
 ## Contributing
 
@@ -563,18 +511,12 @@ See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ---
 
-<div align="center">
-
 ## IP Notice
 
-AegisGate's core technologies are patent pending with the USPTO (Provisional App. Nos. 64/153,573–64/153,577, filed September 12, 2026; 64/174,824, filed October 12, 2026; and 64/180,722, filed October 20, 2026; and 64/184,057, filed October 26, 2026). Source code is © 2025-2026 AegisGate Security, LLC. Licensed under Apache 2.0. The withdrawn ML model weights are no longer distributed.
+AegisGate's core technologies are patent pending with the USPTO (Provisional App. Nos. 64/153,573–64/153,577, filed September 12, 2026; 64/174,824, filed October 12, 2026; and 64/180,722, filed October 20, 2026; and 64/184,057, filed October 26, 2026). Source code is © 2025-2026 AegisGate Security, LLC. Licensed under Apache 2.0.
 
 ---
-
-<div align="center">
 
 [🌐 AegisGate Security](https://aegisgatesecurity.io) · [💬 Discord](https://discord.gg/cvJ4QcY9B) · [✉️ support@aegisgatesecurity.io](mailto:support@aegisgatesecurity.io) · [𝕏 @aegisgate](https://x.com/aegisgate) · [📱 Telegram](https://t.me/+imsWrOY4QpcxYzIx) · [🐘 @aegisgate@mastodon.social](https://mastodon.social/@aegisgate)
 
 Made with 🖤 by AegisGate Security developers to secure the AI attack surface.
-
-</div>

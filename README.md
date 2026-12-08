@@ -373,7 +373,7 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 |---------|---------|----------|-----------|-------------|
 | **Lens** | Browser | DOM blocking (before send) | 329 regex | ✅ Block in browser |
 | **Rampart** | Desktop, CLI, IDE | HTTPS proxy (in transit) | 629 regex | ✅ Block at proxy |
-| **Platform** | Server | API gateway | 629 unified regex (Platform canonical 523) | ✅ Block at gateway |
+| **Platform** | Server | API gateway | 629 unified regex (Platform canonical 572) | ✅ Block at gateway |
 
 **Lens blocks before send. Rampart blocks in transit. Platform blocks at the gateway.** Together = full-spectrum coverage.
 

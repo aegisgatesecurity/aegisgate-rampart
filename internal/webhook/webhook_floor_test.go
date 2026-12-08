@@ -11,6 +11,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -160,8 +161,14 @@ func TestManager_CRUDAndSave(t *testing.T) {
 		t.Fatalf("SaveConfig: %v", err)
 	}
 	info, err := os.Stat(path)
-	if err != nil || info.Mode().Perm() != 0o600 {
-		t.Fatalf("config file must be 0600, got %v err=%v", info.Mode().Perm(), err)
+	if err != nil {
+		t.Fatalf("SaveConfig stat: %v", err)
+	}
+	// POSIX owner-only permission (0600) exists only on Unix; on Windows
+	// os.Chmod can only toggle the read-only bit and Mode().Perm() reports
+	// 0666 for writable files (real platform behavior, documented).
+	if runtime.GOOS != "windows" && info.Mode().Perm() != 0o600 {
+		t.Fatalf("config file must be 0600, got %v", info.Mode().Perm())
 	}
 	reloaded, err := LoadConfig(path)
 	if err != nil || len(reloaded.Webhooks) != 1 || reloaded.Webhooks[0].ID != "b" {

@@ -155,9 +155,11 @@ func TestDisableLinux_RealFileRemoval(t *testing.T) {
 		t.Fatal(err)
 	}
 	// Corrupt permissions would break removal; instead verify the real file
-	// is gone after Disable.
-	if err := m.Disable(); err != nil { // host GOOS path (linux)
-		t.Fatalf("Disable: %v", err)
+	// is gone after Disable. disableForOS("linux") pins the linux path so
+	// the assertion holds on every host (plain Disable() dispatches by
+	// runtime.GOOS and would run the launchd path on macOS).
+	if err := m.disableForOS("linux"); err != nil {
+		t.Fatalf("disableForOS(linux): %v", err)
 	}
 	if _, err := os.Stat(m.unitPath()); !os.IsNotExist(err) {
 		t.Fatalf("unit file must be removed, stat err = %v", err)

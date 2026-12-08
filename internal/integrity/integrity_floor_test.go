@@ -210,40 +210,32 @@ func TestSaveHashRecord_ReadOnlyDirectory(t *testing.T) {
 func TestDetectChanges_StatAndHashErrors(t *testing.T) {
 	v := NewVerifier(false)
 	dir := t.TempDir()
-	// A file we can stat but not read (mode 0000) → ComputeHash error branch.
+	// A DIRECTORY named like the config file: os.Stat succeeds but the
+	// read fails on every OS (EISDIR on Unix, access-denied CreateFile on
+	// Windows). POSIX chmod 0000 cannot make the file unreadable to its
+	// owner on Windows, so the directory mechanism is the honest
+	// cross-platform way to drive the ComputeHash error branch.
 	unreadable := filepath.Join(dir, "unreadable.yaml")
-	if err := os.WriteFile(unreadable, []byte("secret"), 0o600); err != nil {
+	if err := os.Mkdir(unreadable, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	h, err := v.ComputeHash(unreadable)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Chmod(unreadable, 0o000); err != nil {
-		t.Fatal(err)
-	}
-	defer os.Chmod(unreadable, 0o600) //nolint:errcheck
 
-	// A path whose parent denies search permission → stat error branch.
-	blocked := filepath.Join(dir, "blocked", "cfg.yaml")
-	if err := os.MkdirAll(filepath.Dir(blocked), 0o755); err != nil {
+	// A path whose ancestor component is a regular FILE: stat fails with
+	// ENOTDIR (Unix) / invalid-name (Windows) — the stat error branch.
+	// (The old mechanism chmod'd the parent 0000, which Windows ignores.)
+	blocker := filepath.Join(dir, "blocker")
+	if err := os.WriteFile(blocker, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(blocked, []byte("x"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.Chmod(filepath.Dir(blocked), 0o000); err != nil {
-		t.Fatal(err)
-	}
-	defer os.Chmod(filepath.Dir(blocked), 0o755) //nolint:errcheck
+	blocked := filepath.Join(blocker, "cfg.yaml")
 
 	record := &HashRecord{
 		Version:   1,
 		Algorithm: "sha256",
 		Generated: time.Now(),
 		Configs: []ConfigMetadata{
-			{FilePath: unreadable, Hash: h},
-			{FilePath: blocked, Hash: h},
+			{FilePath: unreadable, Hash: "deadbeef"},
+			{FilePath: blocked, Hash: "deadbeef"},
 		},
 	}
 	report, err := v.DetectChanges(record)

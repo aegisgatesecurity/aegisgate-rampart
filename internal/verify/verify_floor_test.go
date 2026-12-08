@@ -10,6 +10,7 @@ package verify
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -19,6 +20,30 @@ import (
 // in "ok" mode it creates cosign.pub/cosign.key in the output dir.
 func installFakeCosign(t *testing.T, dir, mode string) {
 	t.Helper()
+	if runtime.GOOS == "windows" {
+		// Windows: a POSIX sh script cannot execute. A .cmd shim implements
+		// the same fake CLI surface; CreateProcess runs it via cmd.exe.
+		script := `@echo off
+if "%1"=="version" ( echo 2.4.1 fake & exit /b 0 )
+if "%1"=="generate-key-pair" (
+  if "%FAKE_COSIGN_MODE%"=="fail" ( echo boom 1>&2 & exit /b 1 )
+  if "%FAKE_COSIGN_MODE%"=="ok_nofiles" ( exit /b 0 )
+  echo key> "%2\cosign.pub"
+  echo key> "%2\cosign.key"
+  exit /b 0
+)
+if "%FAKE_COSIGN_MODE%"=="fail" ( echo verification boom 1>&2 & exit /b 1 )
+echo fake cosign output
+exit /b 0
+`
+		path := filepath.Join(dir, "cosign.cmd")
+		if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+			t.Fatalf("writing fake cosign.cmd: %v", err)
+		}
+		t.Setenv("PATH", dir+string(os.PathListSeparator)+os.Getenv("PATH"))
+		t.Setenv("FAKE_COSIGN_MODE", mode)
+		return
+	}
 	script := `#!/bin/sh
 case "$1" in
   version) echo "2.4.1 fake"; exit 0 ;;

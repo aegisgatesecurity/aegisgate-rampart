@@ -103,7 +103,7 @@ func runAuditSearch(args []string) error {
 	}
 
 	// Get log path
-	logPath := filepath.Join(getConfigDir(), "..", "aegisgate-rampart", "audit.log")
+	logPath := filepath.Join(getConfigDir(), "audit.log")
 
 	// Try default location first
 	if _, err := os.Stat(logPath); os.IsNotExist(err) {

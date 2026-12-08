@@ -1062,12 +1062,27 @@ func TestRunAuditCmd_SearchOutsideDefaultDirFails(t *testing.T) {
 	cfgDir, _ := redirectUserDirs(t)
 	// Creating the first-choice log path (config dir) makes the search use
 	// it — which sits OUTSIDE the audit data dir, so the path-traversal
-	// guard (LOW-8) must reject it.
+	// guard (LOW-8) must reject it. Platform geometry (real behavior):
+	// - linux:   config dir (~/.config) is disjoint from the data dir →
+	//            the guard fires.
+	// - windows: config dir (%AppData%\AegisGate Rampart) is a sibling of
+	//            the data dir (\data) → the guard fires.
+	// - darwin:  DataDir == ConfigDir (~/Library/Application Support/
+	//            aegisgate-rampart), so the config-dir log is INSIDE the
+	//            audit directory and the search legitimately succeeds.
 	if err := os.WriteFile(filepath.Join(cfgDir, "audit.log"), []byte("{}\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if err := runAuditCmd([]string{"search", "-q", "api"}); err == nil || !strings.Contains(err.Error(), "outside audit log directory") {
-		t.Fatalf("search outside the audit dir must fail, got %v", err)
+	err := runAuditCmd([]string{"search", "-q", "api"})
+	switch runtime.GOOS {
+	case "darwin":
+		if err != nil {
+			t.Fatalf("on darwin the config-dir log is inside the audit dir (DataDir==ConfigDir); search must succeed, got %v", err)
+		}
+	default:
+		if err == nil || !strings.Contains(err.Error(), "outside audit log directory") {
+			t.Fatalf("search outside the audit dir must fail, got %v", err)
+		}
 	}
 }
 

@@ -14,23 +14,40 @@ import (
 	"testing"
 )
 
+// wantConfigDir returns the REAL expected ConfigDir for the running OS with
+// the given XDG_CONFIG_HOME: os.UserConfigDir honors XDG only on Linux —
+// on macOS it always resolves $HOME/Library/Application Support (XDG is
+// ignored by design there; that IS the platform behavior we assert).
+func wantConfigDir(xdg, home string) string {
+	if runtime.GOOS == "linux" && filepath.IsAbs(xdg) {
+		return filepath.Join(xdg, "aegisgate-rampart")
+	}
+	switch runtime.GOOS {
+	case "darwin":
+		return filepath.Join(home, "Library", "Application Support", "aegisgate-rampart")
+	default: // linux fallback and other unix
+		return filepath.Join(home, ".config", "aegisgate-rampart")
+	}
+}
+
 func TestConfigDir_XDGOverride(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
 	t.Setenv("XDG_CONFIG_HOME", "/tmp/agr-cfg")
-	dir := ConfigDir()
-	if want := filepath.Join("/tmp/agr-cfg", "aegisgate-rampart"); dir != want {
-		t.Fatalf("ConfigDir with XDG_CONFIG_HOME = %q, want %q", dir, want)
+	if want := wantConfigDir("/tmp/agr-cfg", home); ConfigDir() != want {
+		t.Fatalf("ConfigDir with XDG_CONFIG_HOME = %q, want %q", ConfigDir(), want)
 	}
 }
 
 func TestConfigDir_RelativeXDGUsesHomeFallback(t *testing.T) {
-	// A relative XDG_CONFIG_HOME makes os.UserConfigDir fail; the code must
-	// fall back to $HOME/.config/aegisgate-rampart.
-	t.Setenv("XDG_CONFIG_HOME", "relative/not-absolute")
+	// A relative XDG_CONFIG_HOME makes os.UserConfigDir fail on Linux;
+	// the code must fall back. On macOS XDG is ignored entirely and the
+	// canonical Library path is returned regardless.
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	want := filepath.Join(home, ".config", "aegisgate-rampart")
-	if got := ConfigDir(); got != want {
-		t.Fatalf("ConfigDir with relative XDG = %q, want %q", got, want)
+	t.Setenv("XDG_CONFIG_HOME", "relative/not-absolute")
+	if want := wantConfigDir("relative/not-absolute", home); ConfigDir() != want {
+		t.Fatalf("ConfigDir with relative XDG = %q, want %q", ConfigDir(), want)
 	}
 }
 
@@ -63,18 +80,38 @@ func TestDataDir_NoHomeFallsBackToConfigDir(t *testing.T) {
 }
 
 func TestCacheDir_XDGOverride(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
 	t.Setenv("XDG_CACHE_HOME", "/tmp/agr-cache")
-	if want := filepath.Join("/tmp/agr-cache", "aegisgate-rampart"); CacheDir() != want {
+	// os.UserCacheDir honors XDG only on Linux; on macOS it always
+	// resolves $HOME/Library/Caches (real platform behavior).
+	var want string
+	switch runtime.GOOS {
+	case "darwin":
+		want = filepath.Join(home, "Library", "Caches", "aegisgate-rampart")
+	default:
+		want = filepath.Join("/tmp/agr-cache", "aegisgate-rampart")
+	}
+	if CacheDir() != want {
 		t.Fatalf("CacheDir with XDG_CACHE_HOME = %q, want %q", CacheDir(), want)
 	}
 }
 
 func TestCacheDir_HomeFallback(t *testing.T) {
-	// Relative XDG_CACHE_HOME makes os.UserCacheDir fail → $HOME/.cache fallback.
-	t.Setenv("XDG_CACHE_HOME", "relative/not-abs")
+	// Relative XDG_CACHE_HOME makes os.UserCacheDir fail on Linux →
+	// $HOME/.cache fallback. On macOS XDG is ignored and the canonical
+	// Library/Caches path is returned.
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	if want := filepath.Join(home, ".cache", "aegisgate-rampart"); CacheDir() != want {
+	t.Setenv("XDG_CACHE_HOME", "relative/not-abs")
+	var want string
+	switch runtime.GOOS {
+	case "darwin":
+		want = filepath.Join(home, "Library", "Caches", "aegisgate-rampart")
+	default:
+		want = filepath.Join(home, ".cache", "aegisgate-rampart")
+	}
+	if CacheDir() != want {
 		t.Fatalf("CacheDir home fallback = %q, want %q", CacheDir(), want)
 	}
 }

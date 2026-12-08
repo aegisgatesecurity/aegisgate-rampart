@@ -231,6 +231,12 @@ func runForeground(ctx context.Context, cancel context.CancelFunc, cfg *config.C
 	}
 
 	go func() {
+		defer func() {
+			signal.Stop(sigChan)
+			if reloadSig != nil {
+				signal.Stop(reloadChan)
+			}
+		}()
 		for {
 			select {
 			case <-sigChan:
@@ -247,6 +253,11 @@ func runForeground(ctx context.Context, cancel context.CancelFunc, cfg *config.C
 					continue
 				}
 				p.ReloadConfig(newCfg)
+			case <-ctx.Done():
+				// Stop watching when the run context is cancelled: a leaked
+				// watcher would keep receiving process signals (and printing
+				// to stdout) long after runForeground returned.
+				return
 			}
 		}
 	}()

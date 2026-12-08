@@ -180,7 +180,11 @@ func TestRunForeground_ContextCancel(t *testing.T) {
 		} else {
 			t.Log("Foreground proxy shut down cleanly")
 		}
-	case <-time.After(5 * time.Second):
-		t.Log("Timeout waiting for foreground proxy shutdown")
+	case <-time.After(15 * time.Second):
+		// A leaked runForeground keeps its signal handler registered; any
+		// later SIGINT (e.g. TestRunProxy_DaemonHeadless's shutdown) makes
+		// it print concurrently — a data race against tests that swap
+		// os.Stdout. The leak must fail the test instead.
+		t.Fatal("runForeground did not shut down after cancel — goroutine leak")
 	}
 }

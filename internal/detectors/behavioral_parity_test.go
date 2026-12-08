@@ -227,7 +227,7 @@ func TestBehavioralParity(t *testing.T) {
 func TestTotalCompiledPatterns(t *testing.T) {
 	count := detectors.TotalCompiledPatterns()
 
-	const expectedPatterns = 629 // parity-verified 2026-12-07 (626 at audit + 3 adjudicated same day)
+	const expectedPatterns = 630 // parity-verified 2026-12-08 (629 + 1 multilingual directive, R22 adjudication)
 
 	t.Logf("Total distinct compiled patterns: %d (expected: %d)", count, expectedPatterns)
 

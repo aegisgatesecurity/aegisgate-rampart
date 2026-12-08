@@ -363,7 +363,7 @@ func (p *Proxy) Start(ctx context.Context) error {
 	if cfgSnap.Mode == ModeBlock {
 		modeLabel = "BLOCK"
 	}
-	fmt.Printf("rampart: Detection engine ready (%d regex patterns + ML) — mode: %s\n", detectors.TotalCompiledPatterns(), modeLabel)
+	fmt.Printf("rampart: Detection engine ready (%d regex patterns) — mode: %s\n", detectors.TotalCompiledPatterns(), modeLabel)
 
 	// Start pprof debug server if configured
 	if cfgSnap.PprofAddr != "" {
@@ -1674,15 +1674,8 @@ func (p *Proxy) printDetection(direction, host, path string, result *detector.Su
 	if len(result.SecretTypes) > 0 {
 		fmt.Printf(" | Secrets: %s%v%s", colorRed, result.SecretTypes, colorReset)
 	}
-	if result.MLScore > 0 {
-		mlColor := colorGreen
-		if result.MLScore >= 0.7 {
-			mlColor = colorRed
-		} else if result.MLScore >= 0.4 {
-			mlColor = colorYellow
-		}
-		fmt.Printf(" | ML: %s%.3f%s", mlColor, result.MLScore, colorReset)
-	}
+	// ML detection was withdrawn org-wide 2026-11-23 — no ML score is
+	// displayed on any request, blocked or not.
 	fmt.Println()
 
 	// Individual detection results

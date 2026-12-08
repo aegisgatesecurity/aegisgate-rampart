@@ -4,7 +4,7 @@
 
 *A free local proxy that sits between your editor and the AI model, catching secrets and sensitive data before they leave your machine.*
 
-HTTPS MITM proxy · 626 regex patterns · Monitor & Block modes · Zero telemetry by default · 27 AI endpoints · Lens signal correlation
+HTTPS MITM proxy · 629 regex patterns · Monitor & Block modes · Zero telemetry by default · 27 AI endpoints · Lens signal correlation
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Version](https://img.shields.io/badge/version-v0.11.3-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3)
@@ -19,7 +19,7 @@ HTTPS MITM proxy · 626 regex patterns · Monitor & Block modes · Zero telemetr
 
 [Quick Start](#quick-start) · [Operating Modes](#operating-modes) · [Detection](#detection-capabilities) · [IDE Integration](#ide-coverage) · [Privacy](#privacy-12-non-negotiables) · [Releases](https://github.com/aegisgatesecurity/aegisgate-rampart/releases)
 
-> **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Rampart is deterministic-only: 626 named regex patterns, no model in the loop.
+> **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Rampart is deterministic-only: 629 named regex patterns, no model in the loop.
 
 ---
 
@@ -30,7 +30,7 @@ Rampart is a **local security tool for developers** who use AI coding assistants
 Think of it as a firewall for AI coding tools. It catches the moment you're about to send a database password to Copilot, or when the AI generates code that contains an API key, and stops it before it's too late.
 
 - **In-transit interception.** Unlike Lens (browser-level) or Platform (gateway-level), Rampart operates at the network proxy layer — it sees every request and response.
-- **626 regex patterns.** Full parity with the AegisGate Platform scanner — the same pattern set, enforced by a cross-repo parity gate.
+- **629 regex patterns.** Full parity with the AegisGate Platform scanner — the same pattern set, enforced by a cross-repo parity gate.
 - **Monitor or Block.** Log-only mode for visibility. Block mode for enforcement with configurable thresholds and categories.
 - **Zero telemetry by default.** Air-gap mode when `--platform-url` is not set. No network calls. All detection is local.
 - **IOC pull (optional).** Fetch indicators of compromise from Platform's telemetry endpoint with ETag caching. Air-gap compatible — no-op when `--platform-url` is not set.
@@ -44,7 +44,7 @@ Every headline number below is anchored to the code or a tagged release:
 | Claim | Where the receipt lives |
 |-------|------------------------|
 | **v0.11.3** | [Tagged release](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3); `internal/version/version.go` |
-| **626 regex patterns** — full parity with Platform and Scanner | `internal/detectors/` (23 pattern files); parity test in `internal/detectors/parity_test.go` |
+| **629 regex patterns** — full parity with Platform and Scanner | `internal/detectors/` (23 pattern files); parity test in `internal/detectors/parity_test.go` |
 | **138 test files · 32 packages · 1,917 test functions** | `go test ./... -race` — all passing |
 | **90% per-package coverage hard floor — no exemptions** | `scripts/check-package-coverage.sh` (wired into CI): every one of the 30 packages with statements is ≥90%; mean 95.0% |
 | **7 k6 load scenarios, 0.0000% crash rate** | `tests/load/k6/` — 7 scenario files, run-all harness |
@@ -168,7 +168,7 @@ Your Machine                                          AI APIs
 │  VS Code + Ext ──┼────▶│      RAMPART         │──────▶  api.openai.com
 │  CLI (curl) ─────┤     │    :8080 proxy        │──────▶  api.anthropic.com
 │  Docker ─────────┘     │                       │──────▶  api.deepseek.com
-│                        │ 626 regex patterns    │──────▶  ...24 more
+│                        │ 629 regex patterns    │──────▶  ...24 more
 │                        │ deterministic detect    │
 │                        │ PII / Secrets /       │
 │                        │ XSS / Compliance      │
@@ -242,7 +242,7 @@ When a request is blocked, Rampart returns a structured JSON response:
 
 ## Detection Capabilities
 
-Rampart scans every request and response body with **626 regex patterns** — the same pattern set as AegisGate Platform and AegisGate Scanner, enforced by a cross-repo parity gate. Patterns live in `internal/detectors/` (one file per family):
+Rampart scans every request and response body with **629 regex patterns** — the same pattern set as AegisGate Platform and AegisGate Scanner, enforced by a cross-repo parity gate. Patterns live in `internal/detectors/` (one file per family):
 
 | Family | Source file | Detects |
 |--------|-------------|---------|
@@ -372,8 +372,8 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 | Product | Surface | Approach | Detection | Block Mode |
 |---------|---------|----------|-----------|-------------|
 | **Lens** | Browser | DOM blocking (before send) | 329 regex | ✅ Block in browser |
-| **Rampart** | Desktop, CLI, IDE | HTTPS proxy (in transit) | 626 regex | ✅ Block at proxy |
-| **Platform** | Server | API gateway | 626 unified regex (Platform canonical 523) | ✅ Block at gateway |
+| **Rampart** | Desktop, CLI, IDE | HTTPS proxy (in transit) | 629 regex | ✅ Block at proxy |
+| **Platform** | Server | API gateway | 629 unified regex (Platform canonical 523) | ✅ Block at gateway |
 
 **Lens blocks before send. Rampart blocks in transit. Platform blocks at the gateway.** Together = full-spectrum coverage.
 
@@ -479,7 +479,7 @@ aegisgate-rampart/
 │   ├── catrust/           # CA trust setup (Linux, macOS, Windows)
 │   ├── certificate/       # ECDSA P-256 CA generation
 │   ├── certinit/          # First-run certificate setup
-│   ├── detectors/         # 626 regex patterns (parity with Platform + Scanner)
+│   ├── detectors/         # 629 regex patterns (parity with Platform + Scanner)
 │   ├── enterprise/        # Enterprise features (config hash, verify, gate)
 │   ├── iocpull/           # IOC pull client (Platform telemetry, optional)
 │   ├── lenscorrelation/   # Lens signal correlation receiver

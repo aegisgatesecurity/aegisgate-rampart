@@ -219,18 +219,21 @@ func TestBehavioralParity(t *testing.T) {
 	}
 }
 
-// TestTotalCompiledPatterns verifies that the expected number of patterns
-// are loaded. This catches regressions where patterns are lost.
+// TestTotalCompiledPatterns verifies that the expected number of distinct
+// named patterns are loaded and reported. The count must match the
+// parity-verified number (README + startup banner) — update it when new
+// patterns are added, and never let it drift silently (founder ruling
+// 2026-12-07: the banner reported a stale count).
 func TestTotalCompiledPatterns(t *testing.T) {
 	count := detectors.TotalCompiledPatterns()
 
-	// Baseline: 571 patterns
-	const minPatterns = 560 // Allow small variance, catch major loss
+	const expectedPatterns = 629 // parity-verified 2026-12-07 (626 at audit + 3 adjudicated same day)
 
-	t.Logf("Total compiled patterns: %d (minimum: %d)", count, minPatterns)
+	t.Logf("Total distinct compiled patterns: %d (expected: %d)", count, expectedPatterns)
 
-	if count < minPatterns {
-		t.Errorf("PATTERN COUNT GATE FAILED: %d < %d minimum. Patterns may have been lost.",
-			count, minPatterns)
+	if count != expectedPatterns {
+		t.Errorf("PATTERN COUNT GATE FAILED: %d != %d expected. Patterns were "+
+			"lost or added without updating the parity-verified count.",
+			count, expectedPatterns)
 	}
 }

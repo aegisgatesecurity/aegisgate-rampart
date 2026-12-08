@@ -36,6 +36,7 @@ func allSourcePatterns() [][]PatternDef {
 		ContextManipulationPatterns,
 		AtlasPatterns,
 		GapPatterns,
+		DangerousFunctionPatterns,
 	}
 }
 
@@ -66,16 +67,25 @@ func allCompiledPatterns() [][]compiledPattern {
 		CompiledContextManipulationPatterns,
 		CompiledAtlasPatterns,
 		CompiledGapPatterns,
+		// Note: CompiledDangerousFunctionPatterns is intentionally absent
+		// here — this list mirrors the categories wired into
+		// DetectAllWithResults; the dangerous-functions family is compiled
+		// but not yet wired into the scan pipeline. It is still counted by
+		// TotalCompiledPatterns (published pattern set).
 	}
 }
 
-// countSourcePatterns sums all PatternDef entries across all source slices.
+// countSourcePatterns counts the distinct named PatternDefs across all
+// source slices — the same semantics as TotalCompiledPatterns, so a
+// defined-but-never-compiled (or duplicated) pattern is caught.
 func countSourcePatterns() int {
-	total := 0
+	seen := make(map[string]struct{}, 640)
 	for _, p := range allSourcePatterns() {
-		total += len(p)
+		for _, def := range p {
+			seen[def.Name] = struct{}{}
+		}
 	}
-	return total
+	return len(seen)
 }
 
 // countNonEmptyCompiledSlices returns the number of compiled pattern slices

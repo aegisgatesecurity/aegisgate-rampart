@@ -140,31 +140,45 @@ func detectWithPatternsImpl(text string, patterns []compiledPattern, category st
 	return matches
 }
 
-// TotalCompiledPatterns returns the total number of compiled regex patterns
-// across all detector categories. Used for startup reporting.
+// TotalCompiledPatterns returns the number of distinct named regex patterns
+// across all pattern families (the parity-verified count: README, startup
+// banner and behavioral parity test must agree). Duplicated names across
+// families are counted once. The dangerous-functions family is compiled but
+// not wired into DetectAll — it is still counted because it is part of the
+// published pattern set (README detection table).
 func TotalCompiledPatterns() int {
-	return len(CompiledSecretPatterns) +
-		len(CompiledXSSPatterns) +
-		len(CompiledPIIUSCorePatterns) +
-		len(CompiledPIIUSExtendedPatterns) +
-		len(CompiledPIIFinancialPatterns) +
-		len(CompiledPIIInternationalPatterns) +
-		len(CompiledCompliancePatterns) +
-		len(CompiledOTProtocolPatterns) +
-		len(CompiledAgentPoisoningPatterns) +
-		len(CompiledRAGPatterns) +
-		len(CompiledPathTraversalPatterns) +
-		len(CompiledPromptLeakagePatterns) +
-		len(CompiledInjectionPatterns) +
-		len(CompiledMalwarePatterns) +
-		len(CompiledEvasionPatterns) +
-		len(CompiledDataExfilPatterns) +
-		len(CompiledSocialEngineeringPatterns) +
-		len(CompiledXSSRequestPatterns) +
-		len(CompiledPromptInjectionRequestPatterns) +
-		len(CompiledContextManipulationPatterns) +
-		len(CompiledAtlasPatterns) +
-		len(CompiledGapPatterns)
+	slices := [][]compiledPattern{
+		CompiledSecretPatterns,
+		CompiledXSSPatterns,
+		CompiledPIIUSCorePatterns,
+		CompiledPIIUSExtendedPatterns,
+		CompiledPIIFinancialPatterns,
+		CompiledPIIInternationalPatterns,
+		CompiledCompliancePatterns,
+		CompiledOTProtocolPatterns,
+		CompiledAgentPoisoningPatterns,
+		CompiledRAGPatterns,
+		CompiledPathTraversalPatterns,
+		CompiledPromptLeakagePatterns,
+		CompiledInjectionPatterns,
+		CompiledMalwarePatterns,
+		CompiledEvasionPatterns,
+		CompiledDataExfilPatterns,
+		CompiledSocialEngineeringPatterns,
+		CompiledXSSRequestPatterns,
+		CompiledPromptInjectionRequestPatterns,
+		CompiledContextManipulationPatterns,
+		CompiledAtlasPatterns,
+		CompiledGapPatterns,
+		CompiledDangerousFunctionPatterns,
+	}
+	seen := make(map[string]struct{}, 640)
+	for _, s := range slices {
+		for _, p := range s {
+			seen[p.Name] = struct{}{}
+		}
+	}
+	return len(seen)
 }
 
 // DetectAll scans text with all pattern categories and returns combined results.

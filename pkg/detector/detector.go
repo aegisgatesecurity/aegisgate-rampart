@@ -308,7 +308,7 @@ func (d *Detector) detectWithContext(ctx context.Context, text string, runML boo
 				Category:   "ml_threat",
 				Severity:   "high",
 				Confidence: mlRes.score,
-				Text:       "Neural network detected adversarial prompt pattern",
+				Text:       "Adversarial prompt pattern detected",
 				Rule:       "char_cnn_bilstm",
 				IsThreat:   true,
 				MLScore:    mlRes.score,

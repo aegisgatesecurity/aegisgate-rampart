@@ -359,8 +359,10 @@ func (rg *ResponseGuard) ScanWithContext(ctx context.Context, response string, s
 		logging.Record(logging.Event{
 			Type:     "response_scan",
 			Severity: eventSev,
-			Message: fmt.Sprintf("threats=%d pii=%d secrets=%d xss=%d compliance=%d allowed=%t summary=%s",
-				len(result.Threats), len(result.DetectedPII), len(result.DetectedSecrets), len(result.DetectedXSS), len(result.DetectedCompliance), result.Allowed, threatSummary),
+			// blocked= is the guard verdict — "allowed=true" was misleading
+			// on scans the proxy then blocked (founder ruling 2026-12-07).
+			Message: fmt.Sprintf("threats=%d pii=%d secrets=%d xss=%d compliance=%d blocked=%t summary=%s",
+				len(result.Threats), len(result.DetectedPII), len(result.DetectedSecrets), len(result.DetectedXSS), len(result.DetectedCompliance), !result.Allowed, threatSummary),
 		})
 	}
 

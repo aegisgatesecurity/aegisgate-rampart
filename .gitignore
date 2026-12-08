@@ -62,3 +62,7 @@ bin/
 
 # Build artifacts
 testbin/
+
+# Local test-run artifacts (go test tee output)
+/race-output.txt
+/test-output.txt

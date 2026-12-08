@@ -894,12 +894,21 @@ func TestHandleHTTP_BlockModeRequestAndResponse(t *testing.T) {
 	}
 
 	// Response leg: benign request, upstream returns PII → blocked response.
+	beforeResp := p.GetStats().BlockedRequests
 	req = httptest.NewRequest(http.MethodPost, "http://127.0.0.1/v1/chat",
 		strings.NewReader(`{"messages":[{"role":"user","content":"what is the number"}]}`))
 	w = httptest.NewRecorder()
 	p.handleHTTP(w, req)
+	if p.GetStats().BlockedRequests > beforeResp || w.Code == http.StatusForbidden {
+		blocked++
+	}
 	if w.Body.String() == "" {
 		t.Fatal("response leg must return a body")
+	}
+	// Both legs must register a block: request-side SSN before forwarding,
+	// and response-side SSN from the upstream ("both" block mode).
+	if blocked != 2 {
+		t.Fatalf("expected request and response legs both blocked, got %d/2", blocked)
 	}
 }
 

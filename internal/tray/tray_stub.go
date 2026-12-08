@@ -12,11 +12,6 @@
 
 package tray
 
-import "errors"
-
-// errTrayUnavailable is returned by the stub backend's Run.
-var errTrayUnavailable = errors.New("system tray support not compiled in (rebuild with -tags tray)")
-
 // stubBackend implements backend as a no-op.
 type stubBackend struct {
 	actCh chan action
@@ -26,7 +21,7 @@ func newBackend() backend {
 	return &stubBackend{actCh: make(chan action)}
 }
 
-func (b *stubBackend) run(onReady, onExit func()) error { return errTrayUnavailable }
+func (b *stubBackend) run(onReady, onExit func()) error { return ErrTrayUnavailable }
 func (b *stubBackend) quit()                            {}
 func (b *stubBackend) buildMenu(port, targets int) menuUI {
 	return nil

@@ -114,14 +114,33 @@ func TestTray_RunBackendError(t *testing.T) {
 	}
 }
 
-func TestTray_StubBackendUnavailable(t *testing.T) {
+func TestTray_StubBackendContinuesHeadless(t *testing.T) {
 	tr := New(Config{Port: 1, Targets: 1})
-	err := tr.Run(context.Background(), func() {})
-	if err == nil {
-		t.Fatal("stub backend Run must return an error without the tray build tag")
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- tr.Run(ctx, cancel) }()
+
+	// The stub backend cannot start a native event loop; Run must NOT
+	// return early — that killed headless daemons (founder bug 2026-12-07).
+	select {
+	case err := <-done:
+		t.Fatalf("stub Run returned early with %v — daemon would exit headless", err)
+	case <-time.After(250 * time.Millisecond):
 	}
-	if want := "system tray support not compiled in"; !contains(err.Error(), want) {
-		t.Fatalf("stub error = %q, want it to mention %q", err.Error(), want)
+
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("Run must return nil after headless continuation, got %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("Run did not return after context cancellation")
+	}
+
+	// The sentinel stays exported so callers can detect the headless stub.
+	if want := "system tray support not compiled in"; !contains(ErrTrayUnavailable.Error(), want) {
+		t.Fatalf("stub error = %q, want it to mention %q", ErrTrayUnavailable.Error(), want)
 	}
 }
 

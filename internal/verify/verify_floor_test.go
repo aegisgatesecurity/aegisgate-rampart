@@ -346,7 +346,7 @@ func TestVerify_SignatureValidTrusted(t *testing.T) {
 	if !res.ChecksumValid || !res.SignatureValid || !res.Trusted {
 		t.Fatalf("expected fully trusted result, got %+v", res)
 	}
-	if res.Warnings != nil && len(res.Warnings) != 0 {
+	if len(res.Warnings) != 0 {
 		t.Fatalf("expected no warnings, got %v", res.Warnings)
 	}
 }

@@ -24,10 +24,18 @@ package tray
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"fmt"
 	"log"
 	"os"
 )
+
+// ErrTrayUnavailable is returned by the headless stub backend (default build,
+// no -tags tray) when the native systray event loop is not compiled in.
+// Tray.Run treats it as "continue headless": the daemon keeps running
+// without a tray instead of exiting (founder ruling 2026-12-07 — the default
+// build exited in daemon mode because the stub returned immediately).
+var ErrTrayUnavailable = errors.New("system tray support not compiled in (rebuild with -tags tray)")
 
 //go:embed rampart-shield-16.png
 var defaultIconData []byte
@@ -103,10 +111,19 @@ func (t *Tray) setBackend(b backend) { t.bk = b }
 
 // Run starts the system tray event loop.
 // This blocks until the tray is closed or the context is cancelled.
+// When the backend is the headless stub (default build), the error is
+// logged and Run blocks on ctx.Done() instead — the daemon continues
+// headless rather than exiting.
 func (t *Tray) Run(ctx context.Context, cancel context.CancelFunc) error {
 	t.ctx = ctx
 	t.cancel = cancel
-	return t.bk.run(t.onReady, t.onExit)
+	err := t.bk.run(t.onReady, t.onExit)
+	if errors.Is(err, ErrTrayUnavailable) {
+		log.Printf("rampart: %v — continuing headless (no tray UI)", err)
+		<-ctx.Done()
+		return nil
+	}
+	return err
 }
 
 // onReady wires the menu UI, sets the initial state and starts the

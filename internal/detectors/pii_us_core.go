@@ -23,19 +23,19 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_email",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?:^|[\s<>('"]|[\x80-\x{10FFFF}])[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,24}`,
 		Description: "Email address (excludes URL-embedded user@host)",
 	},
 	{
 		Name:        "pii_phone",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?:\+\d{1,3}[-.\s]\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})|(?:\(?\d{3}\)?[-.\s]\d{3}[-.\s]?\d{4})`,
 		Description: "US phone number (10 digits with optional +1 prefix)",
 	},
 	{
 		Name:        "pii_phone_intl",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\+\d{1,3}[\s.\-](?:\d{1,5}[\s.\-]?){1,3}\d{2,4}`,
 		Description: "International phone number (with country code)",
 	},
@@ -102,7 +102,7 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_address",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)\b\d{1,6}\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Way|Court|Ct|Place|Pl)\b\.?(?:\s+(?:Apt|Suite|Ste|#)\s*\d+)?`,
 		Description: "US street address",
 	},
@@ -138,7 +138,7 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_ip_address",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `\b(?:(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\.){3}(?:25[0-5]|2[0-4]\d|[01]?\d\d?)\b`,
 		Description: "IPv4 address",
 	},
@@ -150,13 +150,13 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_icd10_code",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b[A-TV-Z][0-9][0-9AB]\.[0-9A-TV-Z]{1,4}\b`,
 		Description: "ICD-10-CM diagnosis code",
 	},
 	{
 		Name:        "pii_npi",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)\b(?:NPI|National\s+Provider\s+(?:ID|Identifier|Number))\s*(?:is|:|=|#|No\.?|Number)?\s*[:=#]?\s*[0-9]{10}\b`,
 		Description: "National Provider Identifier (US healthcare)",
 	},
@@ -169,7 +169,7 @@ var PIIUSCorePatterns = []PatternDef{
 	// CPT (Current Procedural Terminology) - Healthcare billing codes
 	{
 		Name:        "pii_cpt_code",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b[0-9]{5}\b`,
 		Description: "CPT medical billing code (5-digit numeric)",
 	},
@@ -182,7 +182,7 @@ var PIIUSCorePatterns = []PatternDef{
 	// HCPCS (Healthcare Common Procedure Coding System) - Level II codes
 	{
 		Name:        "pii_hcpcs_level2",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b[A-Z][0-9]{4}\b`,
 		Description: "HCPCS Level II code (1 letter + 4 digits)",
 	},
@@ -195,40 +195,40 @@ var PIIUSCorePatterns = []PatternDef{
 	// HCPCS Level III (local codes, less common but still valid)
 	{
 		Name:        "pii_hcpcs_level3",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `\b[A-Z][0-9]{4}[A-Z]\b`,
 		Description: "HCPCS Level III code (1 letter + 4 digits + 1 letter)",
 	},
 	// CPT Category II (performance measurement, 4 digits + F)
 	{
 		Name:        "pii_cpt_cat2",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `\b[0-9]{4}F\b`,
 		Description: "CPT Category II code (4 digits + F suffix)",
 	},
 	// CPT Category III (emerging technology, 4 digits + T)
 	{
 		Name:        "pii_cpt_cat3",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `\b[0-9]{4}T\b`,
 		Description: "CPT Category III code (4 digits + T suffix)",
 	},
 	// Common CPT ranges for specific services (high-value fraud indicators)
 	{
 		Name:        "pii_cpt_evaluation",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b9(?:920[34]|921[1-5]|930[0-5]|940[1-4])\b`,
 		Description: "CPT evaluation/management codes (office visits)",
 	},
 	{
 		Name:        "pii_cpt_lab",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b8(?:0053|1000|2000|3000|4000|5000|6000|7000|8000)\b`,
 		Description: "CPT laboratory/pathology codes",
 	},
 	{
 		Name:        "pii_cpt_radiology",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b7(?:0000|1000|2000|3000|4000|5000|6000|7000|8000)\b`,
 		Description: "CPT radiology codes (X-ray, CT, MRI)",
 	},
@@ -247,7 +247,7 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_phone_us",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\b(?:\d{3}-?\d{4}|\d{3}-\d{3}-\d{4}|\(\d{3}\)\s?\d{3}-\d{4}|\d{3}\.\d{3}\.\d{4})\b`,
 		Description: "US phone number (structured format)",
 	},
@@ -259,7 +259,7 @@ var PIIUSCorePatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_ip_address_internal",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `\b(?:10\.(?:[0-9]{1,3}\.){2}[0-9]{1,3}|172\.(?:1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.[0-9]{1,3}|192\.168\.[0-9]{1,3}\.[0-9]{1,3})\b`,
 		Description: "Internal/private IP address",
 	},

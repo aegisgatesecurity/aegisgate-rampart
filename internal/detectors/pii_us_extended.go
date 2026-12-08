@@ -23,19 +23,19 @@ var PIIUSExtendedPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_email_intl",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?:^|[\s<>('"]|[\x80-\x{10FFFF}])[\p{L}\p{N}._%+\-]+@[\p{L}\p{N}.\-]+\.[\p{L}]{2,24}`,
 		Description: "International email (excludes URL-embedded user@host)",
 	},
 	{
 		Name:        "pii_phone_intl_loose",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\+\d[\d\s\-()]{6,12}\d|\b\d{3}[\s\-()]\d{3,4}[\s\-()]?\d{3,4}\b`,
 		Description: "International phone number (loose: digits with separators)",
 	},
 	{
 		Name:        "pii_phone_intl_strict",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `\+?\d{1,3}[\s\-.()]{1,2}\(?\d{2,4}\)?[\s\-.()]{0,2}\d{3,4}[\s\-.()]{0,2}\d{3,4}`,
 		Description: "International phone number (strict: formatted with separators)",
 	},
@@ -83,13 +83,13 @@ var PIIUSExtendedPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_street_intl",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)\b(?:Bulevardul|Bd\.|Intrarea|Strada|Str\.|Aleea|Piața|Calea)\s+[A-Z][a-zA-Z]+(?:\s+[A-Z][a-zA-Z]+)*\s+Nr\.?\s+\d+\b`,
 		Description: "International street address (Romanian, etc.)",
 	},
 	{
 		Name:        "pii_ip_address_v6",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `(?:[A-Fa-f0-9]{1,4}:){7}[A-Fa-f0-9]{1,4}`,
 		Description: "IPv6 address",
 	},
@@ -101,7 +101,7 @@ var PIIUSExtendedPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_vin",
-		Severity:    SeverityLow,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)\b(?:vin|vehicle\s+identification\s+number)\s*(?:is|:|=|#)?\s*[A-HJ-NPR-Z0-9]{17}\b`,
 		Description: "Vehicle Identification Number (17 chars, excluding I/O/Q) — public info, logged for audit",
 	},
@@ -113,7 +113,7 @@ var PIIUSExtendedPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_gcp_project_id",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)\bgcp\s+project\s+(?:id|identifier)\s*(?:is|:|=|#)?\s*[a-z][a-z0-9-]{5,30}\b`,
 		Description: "Google Cloud Platform project ID",
 	},

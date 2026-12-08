@@ -45,7 +45,7 @@ var PIIFinancialPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_digital_paypal",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)(?:PayPal|paypal)\s+(?:email|email\s+address|email\s+no\.?|ID)\s*[:=]?\s*([a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}|[A-Z]\d{9,})`,
 		Description: "PayPal email or ID",
 	},
@@ -57,13 +57,13 @@ var PIIFinancialPatterns = []PatternDef{
 	},
 	{
 		Name:        "pii_digital_venmo",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)(?:Venmo|venmo)\s+(?:username|user\s+name|handle)?\s*[:=]?\s*(@[a-zA-Z][a-zA-Z0-9._]{0,29}|[a-zA-Z][a-zA-Z0-9._]{1,30})`,
 		Description: "Venmo username or handle",
 	},
 	{
 		Name:        "pii_digital_cashapp",
-		Severity:    SeverityMedium,
+		Severity:    SeverityHigh,
 		Regex:       `(?i)(?:Cashapp|cashapp|cash\s*app)\s*(?:username|handle)?\s*[:=]?\s*(\$?[a-zA-Z][a-zA-Z0-9._\-]{1,20})`,
 		Description: "Cash App username",
 	},

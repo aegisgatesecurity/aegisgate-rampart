@@ -19,6 +19,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -645,14 +646,33 @@ func TestDaemon_RunHeadless(t *testing.T) {
 	d.pidFile = pidFile
 
 	ctx, cancel := context.WithCancel(context.Background())
-	// Headless build (no -tags tray): tray.Run returns an error the daemon
-	// logs, then Run returns nil.
-	err := d.Run(ctx, cancel)
+	// Headless build (no -tags tray): the daemon must KEEP RUNNING —
+	// Tray.Run blocks on ctx.Done() instead of returning (founder bug
+	// 2026-12-07: the stub killed the daemon).
+	done := make(chan error, 1)
+	go func() { done <- d.Run(ctx, cancel) }()
+
+	select {
+	case err := <-done:
+		t.Fatalf("daemon Run returned early in headless mode (would exit): %v", err)
+	case <-time.After(250 * time.Millisecond):
+		// Still running — correct.
+	}
+	if _, err := os.Stat(pidFile); err != nil {
+		t.Fatalf("PID file must exist while the headless daemon runs: %v", err)
+	}
+
+	cancel()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("daemon Run must return nil after cancel: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("daemon Run did not return after context cancellation")
+	}
 	if d.proxy != nil {
 		d.proxy.Shutdown()
-	}
-	if err != nil {
-		t.Fatalf("daemon Run must complete in headless mode: %v", err)
 	}
 	if _, err := os.Stat(pidFile); !os.IsNotExist(err) {
 		t.Fatalf("PID file must be cleaned up on shutdown: %v", err)
@@ -695,11 +715,21 @@ func TestRunDaemon_HeadlessLifecycle(t *testing.T) {
 		runDaemon(ctx, cancel, cfg)
 		close(done)
 	}()
+	// Headless: the daemon keeps running until cancelled (the old stub
+	// killed it immediately — founder bug 2026-12-07).
 	select {
 	case <-done:
-		// Headless: tray returns immediately, daemon exits cleanly.
-	case <-time.After(30 * time.Second):
-		t.Fatal("runDaemon must complete in headless mode")
+		t.Fatal("runDaemon exited before context cancellation — headless daemon must stay up")
+	case <-time.After(500 * time.Millisecond):
+		// Still running — correct.
+	}
+
+	cancel()
+	select {
+	case <-done:
+		// Clean shutdown after cancel.
+	case <-time.After(10 * time.Second):
+		t.Fatal("runDaemon must complete after context cancellation")
 	}
 }
 
@@ -913,14 +943,33 @@ func TestRunProxy_DaemonHeadless(t *testing.T) {
 	go func() {
 		done <- runProxy()
 	}()
+	// Headless daemon must KEEP RUNNING (founder bug 2026-12-07: the tray
+	// stub used to kill the daemon immediately).
 	select {
 	case err := <-done:
-		// Headless daemon: tray stub returns immediately, runProxy returns.
+		t.Fatalf("runProxy daemon mode exited early (headless daemon must stay up): %v", err)
+	case <-time.After(1 * time.Second):
+		// Still running — correct.
+	}
+
+	// SIGINT triggers the graceful shutdown path; the daemon must then
+	// return cleanly. (Unix only: os.Interrupt is not deliverable on Windows.)
+	if runtime.GOOS != "windows" {
+		proc, err := os.FindProcess(os.Getpid())
 		if err != nil {
-			t.Fatalf("runProxy daemon mode must complete: %v", err)
+			t.Fatalf("find own process: %v", err)
 		}
-	case <-time.After(30 * time.Second):
-		t.Fatal("runProxy daemon mode must complete in headless mode")
+		if err := proc.Signal(os.Interrupt); err != nil {
+			t.Fatalf("send SIGINT: %v", err)
+		}
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Fatalf("runProxy daemon mode must shut down cleanly: %v", err)
+			}
+		case <-time.After(15 * time.Second):
+			t.Fatal("runProxy daemon mode must shut down after SIGINT")
+		}
 	}
 }
 

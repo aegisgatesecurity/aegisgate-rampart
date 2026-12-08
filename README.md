@@ -1,3 +1,5 @@
+<div align="center">
+
 # 🛡️ AegisGate Rampart
 
 **Local firewall for AI coding tools — intercept, detect, block.**
@@ -5,6 +7,9 @@
 *A free local proxy that sits between your editor and the AI model, catching secrets and sensitive data before they leave your machine.*
 
 HTTPS MITM proxy · 630 regex patterns · Monitor & Block modes · Zero telemetry by default · 27 AI endpoints · Lens signal correlation
+
+[![GitHub stars](https://img.shields.io/github/stars/aegisgatesecurity/aegisgate-rampart?style=flat&logo=github&label=Star&color=FFD700&labelColor=181717&logoColor=FFD700)](https://github.com/aegisgatesecurity/aegisgate-rampart)
+**Found AegisGate useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-rampart) ⭐ — it helps other teams discover AI security tooling.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Version](https://img.shields.io/badge/version-v0.11.3-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3)
@@ -16,10 +21,22 @@ HTTPS MITM proxy · 630 regex patterns · Monitor & Block modes · Zero telemetr
 [![Endpoints](https://img.shields.io/badge/endpoints-27%20AI%20APIs-9cf.svg)](#27-target-endpoints)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](https://github.com/aegisgatesecurity/aegisgate-rampart#ip-notice)
 [![Published Research](https://img.shields.io/badge/Research-SSRN_Published-003399?logo=elsevier)](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7652138)
+[![Security Policy](https://img.shields.io/badge/security-RFC%209116-blue.svg)](./SECURITY.md)
+[![AegisGate Security on AI Lounge](https://lounge.ai/api/badge/jcolvin1056)](https://lounge.ai/@jcolvin1056)
 
 [Quick Start](#quick-start) · [Operating Modes](#operating-modes) · [Detection](#detection-capabilities) · [IDE Integration](#ide-coverage) · [Privacy](#privacy-12-non-negotiables) · [Releases](https://github.com/aegisgatesecurity/aegisgate-rampart/releases)
 
+</div>
+
+> **We follow [GitHub's recommended security practices](https://securitylab.github.com/resources/five-easy-steps-to-secure-your-open-source-project/) for open source projects.** CodeQL scanning · Secret scanning with push protection · Dependabot alerts & security updates · Protected branches · RFC 9116 security policy · [Report a vulnerability →](./SECURITY.md)
+
 > **ML detection was withdrawn org-wide on 2026-11-23** ([docs/ML-WITHDRAWN.md](docs/ML-WITHDRAWN.md)). Rampart is deterministic-only: 630 named regex patterns, no model in the loop.
+
+---
+
+> **🧩 Using AI without enterprise protections?** [AegisGate Lens](https://github.com/aegisgatesecurity/aegisgate-lens) is our free browser extension that brings detection patterns to everyday AI conversations — for the 95% of users who don't have a security gateway. [Install Lens →](https://github.com/aegisgatesecurity/aegisgate-lens)
+
+> **🏢 Securing an organization, not just one dev box?** [AegisGate Platform](https://github.com/aegisgatesecurity/aegisgate-platform) is our enterprise AI security gateway — HTTP, MCP, A2A, and ACP traffic, 630 unified detection patterns (Platform canonical 573), 31 compliance frameworks, and SIEM export. [Explore Platform →](https://github.com/aegisgatesecurity/aegisgate-platform)
 
 ---
 
@@ -503,22 +520,20 @@ aegisgate-rampart/
 
 </details>
 
-## License
+## Open-Source License
 
-Apache-2.0. See [LICENSE](./LICENSE) for the full text.
+AegisGate Rampart is **open-source software** released under the Apache 2.0 license. All features are free to use, self-host, and modify. Enterprise support, compliance module mappings, and custom integrations are available by contacting sales@aegisgatesecurity.io.
 
-## Contributing
+| Edition | License | Features |
+|---------|---------|----------|
+| **Community** | Apache 2.0 | Local HTTPS MITM proxy, IDE plugins, 630 regex patterns (Platform canonical 573), Monitor & Block modes, 27 AI endpoints |
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md).
-
----
-
-## IP Notice
+### IP Notice
 
 AegisGate's core technologies are patent pending with the USPTO (Provisional App. Nos. 64/153,573–64/153,577, filed September 12, 2026; 64/174,824, filed October 12, 2026; and 64/180,722, filed October 20, 2026; and 64/184,057, filed October 26, 2026). Source code is © 2025-2026 AegisGate Security, LLC. Licensed under Apache 2.0.
 
----
+## Roadmap-Adjacent Notes
 
-[🌐 AegisGate Security](https://aegisgatesecurity.io) · [💬 Discord](https://discord.gg/cvJ4QcY9B) · [✉️ support@aegisgatesecurity.io](mailto:support@aegisgatesecurity.io) · [𝕏 @aegisgate](https://x.com/aegisgate) · [📱 Telegram](https://t.me/+imsWrOY4QpcxYzIx) · [🐘 @aegisgate@mastodon.social](https://mastodon.social/@aegisgate)
-
-Made with 🖤 by AegisGate Security developers to secure the AI attack surface.
+- **Hardening is done** for the v0.11 line — scratch container, cosign-verified releases, zero CVEs; the next hardening target is independent third-party audit.
+- **Pattern growth is corpus-first:** new patterns land only with benign-corpus adjudication and full Platform/Scanner/Rampart parity.
+- **Detection stays deterministic.** ML was withdrawn org-wide 2026-11-23; if a future capability can't pass the corpus protocol with inspectable rules, it doesn't ship.

@@ -8,6 +8,7 @@ package notify
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -184,13 +185,18 @@ func TestEnsureDefaultIcon_IdempotentAndFailure(t *testing.T) {
 	}
 
 	// MkdirAll failure: cache dir path occupied by a regular file.
-	blocker := filepath.Join(t.TempDir(), "blocker")
-	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Setenv("XDG_CACHE_HOME", blocker)
-	if got := newWithRunner("", realCommandRunner).ensureDefaultIcon(); got != "" {
-		t.Fatalf("MkdirAll failure must yield empty icon path, got %q", got)
+	// XDG_CACHE_HOME is only honored on Linux — on darwin/windows
+	// os.UserCacheDir uses the OS cache location, so the blocker file
+	// cannot force the MkdirAll failure there.
+	if runtime.GOOS == "linux" {
+		blocker := filepath.Join(t.TempDir(), "blocker")
+		if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("XDG_CACHE_HOME", blocker)
+		if got := newWithRunner("", realCommandRunner).ensureDefaultIcon(); got != "" {
+			t.Fatalf("MkdirAll failure must yield empty icon path, got %q", got)
+		}
 	}
 }
 

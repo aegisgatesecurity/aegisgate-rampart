@@ -145,6 +145,10 @@ func TestResolveIcon_PerNotificationOverridesDefault(t *testing.T) {
 // Runs the full Send path (including resolveIcon) through the fake
 // runner — no real desktop notification can fire.
 func TestSend_WithPerNotificationIcon(t *testing.T) {
+	fb := &fakeBeeep{}
+	restore := installBeeepFake(fb)
+	defer restore()
+
 	tmpDir := t.TempDir()
 	iconFile := filepath.Join(tmpDir, "test-icon.png")
 	if err := os.WriteFile(iconFile, []byte("fake png"), 0644); err != nil {
@@ -159,9 +163,21 @@ func TestSend_WithPerNotificationIcon(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("Send: %v", err)
 	}
+	if runtime.GOOS == "windows" {
+		// Windows dispatches to the (faked) beeep toast — no real
+		// notification fired; the shell-command assertion is N/A.
+		if len(fb.titles) == 0 {
+			t.Error("windows dispatch must reach the beeep seam")
+		}
+		t.Skipf("windows dispatches via beeep; shell-command assertion N/A (cmd runner empty: %+v)", fr.last())
+	}
 	c := fr.last()
-	if c.Name != "notify-send" {
-		t.Fatalf("command = %q, want notify-send", c.Name)
+	want := "notify-send"
+	if runtime.GOOS == "darwin" {
+		want = "osascript"
+	}
+	if c.Name != want {
+		t.Fatalf("command = %q, want %s", c.Name, want)
 	}
 	for i, a := range c.Args {
 		if a == "-i" && i+1 < len(c.Args) && c.Args[i+1] == iconFile {
@@ -206,6 +222,9 @@ func TestSendStartup_CustomPort(t *testing.T) {
 // TestSend_EnabledDispatch tests that Send() dispatches to the platform
 // runner when enabled — via the fake runner, so nothing real fires.
 func TestSend_EnabledDispatch(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("windows dispatches via beeep, not the shell-command runner")
+	}
 	n, fr := newCapturing("")
 	if err := n.Send(Notification{Title: "Test", Body: "Dispatch test"}); err != nil {
 		t.Fatalf("Send: %v", err)
@@ -213,8 +232,12 @@ func TestSend_EnabledDispatch(t *testing.T) {
 	if fr.count() != 1 {
 		t.Fatalf("expected exactly one dispatch, got %d", fr.count())
 	}
-	if fr.last().Name != "notify-send" {
-		t.Errorf("dispatch command = %q, want notify-send (on linux host)", fr.last().Name)
+	want := "notify-send"
+	if runtime.GOOS == "darwin" {
+		want = "osascript"
+	}
+	if fr.last().Name != want {
+		t.Errorf("dispatch command = %q, want %s", fr.last().Name, want)
 	}
 }
 

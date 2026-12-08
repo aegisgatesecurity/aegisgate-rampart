@@ -165,10 +165,10 @@ jobs:
   # ========================================
   macos:
     needs: dco
-    # 2026-12-04: hosted macOS runners are frequently not acquired
-    # (GitHub capacity contention). The signal is useful when it runs,
-    # but must not block merges on runner supply. Tracked separately.
-    continue-on-error: true
+    # 2026-12-07: the macOS leg is now BLOCKING. The runner-supply caveat
+    # (2026-12-04) is superseded: the leg must genuinely pass — the earlier
+    # failures were real compile errors in darwin-tagged test code, not
+    # runner supply.
     runs-on: macos-latest
     timeout-minutes: 35  # -race + expanded detector patterns on arm64 needs more headroom
     steps:

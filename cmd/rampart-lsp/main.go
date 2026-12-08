@@ -38,7 +38,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	}
 
 	if *showVersion {
-		fmt.Fprintln(stdout, "rampart-lsp dev")
+		_, _ = fmt.Fprintln(stdout, "rampart-lsp dev")
 		return 0
 	}
 
@@ -48,7 +48,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case lsp.ThresholdCritical, lsp.ThresholdHigh, lsp.ThresholdMedium, lsp.ThresholdLow:
 		// Valid
 	default:
-		fmt.Fprintf(stderr, "rampart-lsp: invalid min-severity %q (must be critical, high, medium, or low)\n", *minSeverity)
+		_, _ = fmt.Fprintf(stderr, "rampart-lsp: invalid min-severity %q (must be critical, high, medium, or low)\n", *minSeverity)
 		return 1
 	}
 
@@ -57,7 +57,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	server := lsp.NewServerWithIO(handler, stdin, stdout)
 
 	if err := server.Run(); err != nil {
-		fmt.Fprintf(stderr, "rampart-lsp: %v\n", err)
+		_, _ = fmt.Fprintf(stderr, "rampart-lsp: %v\n", err)
 		return 1
 	}
 	return 0

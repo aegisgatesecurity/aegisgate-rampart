@@ -192,13 +192,18 @@ func TestComputeHash_DirectoryIsNotReadable(t *testing.T) {
 func TestSaveHashRecord_ReadOnlyDirectory(t *testing.T) {
 	v := NewVerifier(false)
 	dir := t.TempDir()
-	if err := os.Chmod(dir, 0o555); err != nil {
+	// The record path itself is a directory: os.WriteFile fails when the
+	// target is a directory on every OS (EISDIR on Unix, access-denied via
+	// CreateFile on Windows). POSIX chmod(dir, 0555) cannot make a create
+	// fail on Windows, so the directory-target mechanism is the honest
+	// cross-platform way to assert the same behavior.
+	target := filepath.Join(dir, "rec.json")
+	if err := os.Mkdir(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	defer os.Chmod(dir, 0o755) //nolint:errcheck
 	rec := &HashRecord{Version: 1, Algorithm: "sha256", Generated: time.Now()}
-	if err := v.SaveHashRecord(rec, filepath.Join(dir, "rec.json")); err == nil {
-		t.Fatal("SaveHashRecord must fail in a read-only directory")
+	if err := v.SaveHashRecord(rec, target); err == nil {
+		t.Fatal("SaveHashRecord must fail when the output path is a directory")
 	}
 }
 

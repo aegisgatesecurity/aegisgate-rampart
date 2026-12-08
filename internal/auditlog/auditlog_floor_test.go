@@ -237,19 +237,27 @@ func TestLogger_RotationFailureIsNonFatal(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	l := &Logger{file: f, path: logPath, maxSize: 1, writer: f, nowFunc: time.Now}
-	// First Log triggers a size check → rotate.
+	// Fixed clock: the rotation target path is deterministic, so the failure
+	// can be produced cross-platform. POSIX chmod(dir, 0555) cannot make a
+	// rename fail on Windows (chmod is nearly a no-op there); a directory at
+	// the rotation target fails BOTH rename and the copyFile fallback on
+	// every OS (opening a directory for writing always errors).
+	fixed := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	l := &Logger{file: f, path: logPath, maxSize: 1, writer: f, nowFunc: func() time.Time { return fixed }}
 	if err := l.Log(Entry{Direction: "request", Host: "h"}); err != nil {
-		t.Fatalf("Log with rotation: %v", err)
+		t.Fatalf("first Log: %v", err)
 	}
-	// Make the directory read-only so the next rotation's rename fails.
-	if err := os.Chmod(dir, 0o555); err != nil {
+	// Occupy the rotation target with a directory.
+	rotated := logPath + "." + fixed.Format("20060102-150405")
+	if err := os.Mkdir(rotated, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	defer os.Chmod(dir, 0o755) //nolint:errcheck
-	// The rotation error is swallowed, but rotate() has already closed the
-	// underlying file, so the subsequent write surfaces an error. That is the
-	// documented behavior: Log reports the write failure rather than panicking.
+	defer os.RemoveAll(rotated) //nolint:errcheck
+	// Second Log exceeds maxSize → rotate fails (rename + copyFile both hit
+	// the directory). The rotation error is swallowed, but rotate() has
+	// already closed the underlying file, so the subsequent write surfaces
+	// an error. That is the documented behavior: Log reports the write
+	// failure rather than panicking.
 	if err := l.Log(Entry{Direction: "request", Host: "h2"}); err == nil {
 		t.Fatal("Log must report the write failure after a failed rotation (file closed by rotate)")
 	}

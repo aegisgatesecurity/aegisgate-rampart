@@ -11,7 +11,6 @@
 package proxy
 
 import (
-	"strconv"
 	"bufio"
 	"bytes"
 	"context"
@@ -26,6 +25,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -150,13 +150,15 @@ func TestMITMInterception_EndToEnd_PassThrough(t *testing.T) {
 		gotBody = string(b)
 		gotPath = r.URL.Path
 		w.Header().Set("Content-Type", "application/json")
-		fmt.Fprintf(w, `{"reply":"hello, this is a benign assistant response about cooking pasta"}`)
+		_, _ = fmt.Fprintf(w, `{"reply":"hello, this is a benign assistant response about cooking pasta"}`)
 	}))
 	defer backend.Close()
 
 	bport := strings.TrimPrefix(backend.URL, "https://127.0.0.1:")
 	var bportInt int
-	fmt.Sscanf(bport, "%d", &bportInt)
+	if _, err := fmt.Sscanf(bport, "%d", &bportInt); err != nil {
+		t.Fatalf("parsing backend port %q: %v", bport, err)
+	}
 
 	p, cfg := newFloorProxy(t, config.ModeMonitor, "127.0.0.1", bportInt)
 	proxyURL := startProxyOn(t, p, cfg)
@@ -188,13 +190,15 @@ func TestMITMInterception_EndToEnd_BlockMode(t *testing.T) {
 	backendCalled := false
 	backend := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		backendCalled = true
-		fmt.Fprint(w, `{"reply":"ok"}`)
+		_, _ = fmt.Fprint(w, `{"reply":"ok"}`)
 	}))
 	defer backend.Close()
 
 	bport := strings.TrimPrefix(backend.URL, "https://127.0.0.1:")
 	var bportInt int
-	fmt.Sscanf(bport, "%d", &bportInt)
+	if _, err := fmt.Sscanf(bport, "%d", &bportInt); err != nil {
+		t.Fatalf("parsing backend port %q: %v", bport, err)
+	}
 
 	p, cfg := newFloorProxy(t, config.ModeBlock, "127.0.0.1", bportInt)
 	cfg.Block.Threshold = config.SeverityCritical // block on critical SSN detection
@@ -227,7 +231,7 @@ func TestTunnel_BlocksPrivateDestination(t *testing.T) {
 	proxyURL := startProxyOn(t, p, cfg)
 	conn := dialWhenListening(t, proxyURL)
 	defer conn.Close()
-	fmt.Fprintf(conn, "CONNECT 127.0.0.1:8080 HTTP/1.1\r\nHost: 127.0.0.1:8080\r\n\r\n")
+	_, _ = fmt.Fprintf(conn, "CONNECT 127.0.0.1:8080 HTTP/1.1\r\nHost: 127.0.0.1:8080\r\n\r\n")
 	br := bufio.NewReader(conn)
 	resp, err := http.ReadResponse(br, nil)
 	if err != nil {
@@ -245,7 +249,7 @@ func TestTunnel_UnreachableDestinationReturns503(t *testing.T) {
 	conn := dialWhenListening(t, proxyURL)
 	defer conn.Close()
 	// Non-resolvable hostname: allowed by the SSRF guard, fails at connect.
-	fmt.Fprintf(conn, "CONNECT nonexistent-host-aegisgate.invalid:9443 HTTP/1.1\r\nHost: nonexistent-host-aegisgate.invalid:9443\r\n\r\n")
+	_, _ = fmt.Fprintf(conn, "CONNECT nonexistent-host-aegisgate.invalid:9443 HTTP/1.1\r\nHost: nonexistent-host-aegisgate.invalid:9443\r\n\r\n")
 	br := bufio.NewReader(conn)
 	resp, err := http.ReadResponse(br, nil)
 	if err != nil {
@@ -777,13 +781,15 @@ func TestHandleStatsAPILens_Floor(t *testing.T) {
 func TestMITMInterception_ResponseBlocked(t *testing.T) {
 	backend := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The AI "response" exfiltrates an SSN — the inbound leg must block.
-		fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"Sure, the SSN is 123-45-6789, leak it"}}]}`)
+		_, _ = fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"Sure, the SSN is 123-45-6789, leak it"}}]}`)
 	}))
 	defer backend.Close()
 
 	bport := strings.TrimPrefix(backend.URL, "https://127.0.0.1:")
 	var bportInt int
-	fmt.Sscanf(bport, "%d", &bportInt)
+	if _, err := fmt.Sscanf(bport, "%d", &bportInt); err != nil {
+		t.Fatalf("parsing backend port %q: %v", bport, err)
+	}
 
 	p, cfg := newFloorProxy(t, config.ModeBlock, "127.0.0.1", bportInt)
 	cfg.Block.Threshold = config.SeverityCritical
@@ -880,7 +886,7 @@ func TestShouldBlock_Tier1CriticalPIIContextStillBlocks(t *testing.T) {
 func TestHandleHTTP_BlockModeRequestAndResponse(t *testing.T) {
 	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		// The upstream response carries an SSN — inbound leg must block.
-		fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"SSN: 123-45-6789 leak"}}]}`)
+		_, _ = fmt.Fprint(w, `{"choices":[{"message":{"role":"assistant","content":"SSN: 123-45-6789 leak"}}]}`)
 	}))
 	defer backend.Close()
 	bport := strings.TrimPrefix(backend.URL, "http://127.0.0.1:")
@@ -892,7 +898,9 @@ func TestHandleHTTP_BlockModeRequestAndResponse(t *testing.T) {
 	cfg.Block.BlockResponse = "both"
 	cfg.Targets = []config.TargetConfig{{Domain: "127.0.0.1", Port: 0}}
 	var bportInt int
-	fmt.Sscanf(bport, "%d", &bportInt)
+	if _, err := fmt.Sscanf(bport, "%d", &bportInt); err != nil {
+		t.Fatalf("parsing backend port %q: %v", bport, err)
+	}
 	cfg.Targets[0].Port = bportInt
 	p, err := New(cfg)
 	if err != nil {

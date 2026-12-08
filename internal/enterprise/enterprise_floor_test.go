@@ -82,7 +82,10 @@ func TestDisconnect_ConfigPathNotRemovable(t *testing.T) {
 }
 
 func TestGetConfigPath_HomeUnavailableFallback(t *testing.T) {
+	// os.UserHomeDir reads $HOME on Unix and %USERPROFILE% on Windows —
+	// both must be cleared for the fallback to trigger on every OS.
 	t.Setenv("HOME", "")
+	t.Setenv("USERPROFILE", "")
 	if got := getConfigPath(); got != "./aegisgate-platform.json" {
 		t.Fatalf("expected ./ fallback when home is unavailable, got %q", got)
 	}

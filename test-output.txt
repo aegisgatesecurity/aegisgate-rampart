@@ -1,0 +1,32 @@
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/cmd/rampart	14.793s	coverage: 91.8% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/cmd/rampart-lsp	0.005s	coverage: 95.7% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/auditlog	6.261s	coverage: 91.6% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/autostart	0.018s	coverage: 95.3% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/catrust	0.064s	coverage: 93.5% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/certificate	0.731s	coverage: 90.5% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/certinit	0.288s	coverage: 96.6% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/detectors	39.968s	coverage: 94.1% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/enterprise	9.213s	coverage: 97.5% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/integrity	0.019s	coverage: 96.3% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/llm	0.013s	coverage: 100.0% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/logging	0.013s	coverage: 100.0% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/lsp	5.939s	coverage: 97.2% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/metrics	0.108s	coverage: 93.6% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/ml	0.192s	coverage: 92.7% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/notify	0.016s	coverage: 93.7% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/platform	0.012s	coverage: 100.0% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/platformforward	1.221s	coverage: 92.1% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/response	0.858s	coverage: 93.9% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/scanner	0.023s	coverage: 95.7% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/securemem	0.018s	coverage: 100.0% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/tray	0.257s	coverage: 98.2% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/updater	0.485s	coverage: 91.6% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/verify	0.061s	coverage: 91.5% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/version	0.016s	coverage: [no statements]
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/internal/webhook	0.026s	coverage: 93.3% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/pkg/config	0.026s	coverage: 100.0% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/pkg/detector	2.238s	coverage: 92.2% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/pkg/iocpull	0.341s	coverage: 92.2% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/pkg/lenscorrelation	0.033s	coverage: 95.1% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/pkg/proxy	5.023s	coverage: 92.2% of statements
+ok  	github.com/aegisgatesecurity/aegisgate-rampart/tests/integration	0.366s	coverage: [no statements]

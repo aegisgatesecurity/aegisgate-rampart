@@ -11,6 +11,7 @@
 package proxy
 
 import (
+	"strconv"
 	"bufio"
 	"bytes"
 	"context"
@@ -89,7 +90,27 @@ func startProxyOn(t *testing.T, p *Proxy, cfg *config.Config) string {
 	started := make(chan error, 1)
 	go func() { started <- p.Start(context.Background()) }()
 	t.Cleanup(p.Shutdown)
-	return fmt.Sprintf("http://127.0.0.1:%d", port)
+	addr := fmt.Sprintf("http://127.0.0.1:%d", port)
+	// Wait until the proxy actually accepts connections — p.Start binds
+	// asynchronously, and dialing before the listen() succeeds makes the
+	// test flake with "connection refused".
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		conn, err := net.DialTimeout("tcp", "127.0.0.1:"+strconv.Itoa(port), 100*time.Millisecond)
+		if err == nil {
+			conn.Close()
+			return addr
+		}
+		select {
+		case err := <-started:
+			t.Fatalf("proxy exited while waiting for listener: %v", err)
+		default:
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("proxy listener on %d never became ready: %v", port, err)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
 }
 
 // mitmClient returns an http.Client that routes HTTPS through the proxy and

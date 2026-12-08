@@ -20,6 +20,8 @@ permissions:
 jobs:
   # ========================================
   # Build binaries — Windows (CGO_ENABLED=0, no ONNX runtime)
+  # -tags tray compiles the real systray backend so the Windows desktop
+  # binary keeps the system tray icon (tray refactor 2026-12-07).
   # Windows standalone binary uses heuristic-only ML detection.
   # ========================================
   build-static:
@@ -42,7 +44,7 @@ jobs:
           CGO_ENABLED: 0
         run: |
           VERSION=${{ github.event.inputs.version || github.ref_name }}
-          go build -ldflags "-s -w -X main.versionFlag=$VERSION" \
+          go build -tags tray -ldflags "-s -w -X main.versionFlag=$VERSION" \
             -o rampart${{ matrix.suffix }} ./cmd/rampart/
       - name: Upload binary
         uses: actions/upload-artifact@v7.0.2
@@ -52,6 +54,10 @@ jobs:
 
   # ========================================
   # Build binaries — Linux (CGO_ENABLED=0, pure Go)
+  # Linux stays headless on purpose: the systray backend needs CGO plus
+  # X11 dev headers (a full cross-toolchain for arm64). Desktop users
+  # build locally with `make build-desktop` (-tags tray); the headless
+  # stub reports this clearly at runtime (tray refactor 2026-12-07).
   # ORT EXCISED 2026-11-26 (user-approved): the dead ONNX Runtime download
   # is removed; the build is pure Go. Neural ML detection is WITHDRAWN
   # (2026-11-23); job name/artifact kept so the release pipeline and
@@ -76,7 +82,7 @@ jobs:
           CGO_ENABLED: 0
         run: |
           VERSION=${{ github.event.inputs.version || github.ref_name }}
-          go build -ldflags "-s -w -X main.versionFlag=$VERSION" \
+          go build -tags tray -ldflags "-s -w -X main.versionFlag=$VERSION" \
             -o rampart${{ matrix.suffix }} ./cmd/rampart/
       - name: Upload binary
         uses: actions/upload-artifact@v7.0.2
@@ -115,6 +121,8 @@ jobs:
   # ========================================
   # Build binaries — macOS (CGO_ENABLED=1, needs Xcode)
   # fyne.io/systray uses Objective-C on macOS, requiring CGO.
+  # -tags tray compiles the real systray backend so the macOS desktop
+  # binary keeps the system tray icon (tray refactor 2026-12-07).
   # ========================================
   build-macos:
     runs-on: macos-latest
@@ -137,7 +145,7 @@ jobs:
           CGO_ENABLED: 1
         run: |
           VERSION=${{ github.event.inputs.version || github.ref_name }}
-          go build -ldflags "-s -w -X main.versionFlag=$VERSION" \
+          go build -tags tray -ldflags "-s -w -X main.versionFlag=$VERSION" \
             -o rampart${{ matrix.suffix }} ./cmd/rampart/
       - name: Upload binary
         uses: actions/upload-artifact@v7.0.2

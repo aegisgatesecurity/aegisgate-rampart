@@ -170,7 +170,7 @@ func TestCheckTrustLinux_WithFakeTrustedCert(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	status := checkTrustLinux(certPath)
+	status := checkTrustLinuxWith(certPath)
 	if status.Platform != "linux" {
 		t.Errorf("Platform = %s, want linux", status.Platform)
 	}
@@ -185,7 +185,7 @@ func TestCheckTrustLinux_NonExistent(t *testing.T) {
 		t.Skip("Linux-specific test")
 	}
 
-	status := checkTrustLinux("/nonexistent/ca.crt")
+	status := checkTrustLinuxWith("/nonexistent/ca.crt")
 	// checkTrustLinux checks /usr/local/share/ca-certificates/aegisgate-rampart-ca.crt
 	// not the provided path, so it may be trusted if a cert was previously installed.
 	t.Logf("checkTrustLinux non-existent: trusted=%v, message=%s", status.Trusted, status.Message)
@@ -197,7 +197,7 @@ func TestSetupTrustLinux_NonExistent(t *testing.T) {
 		t.Skip("Linux-specific test")
 	}
 
-	result := setupTrustLinux("/nonexistent/ca.crt")
+	result := setupTrustLinuxWith(execRunner, "/nonexistent/ca.crt")
 	// This should fail gracefully since the source cert doesn't exist
 	// (Actually setupTrustLinux doesn't check if source exists, it just runs cp)
 	// The cp command will fail because the source file doesn't exist

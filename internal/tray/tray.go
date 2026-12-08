@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // =========================================================================
-// AegisGate Rampart - System Tray
+// AegisGate Rampart - System Tray (core logic)
 // =========================================================================
 //
-// Cross-platform system tray icon using fyne.io/systray.
+// Cross-platform system tray state machine. The systray-backed OS shell
+// lives in tray_systray.go (built with -tags tray); a headless-safe stub
+// backend lives in tray_stub.go. All state logic, menu-action dispatch and
+// UI updates live here behind the menuUI/backend interfaces so they are
+// unit-testable without a display server (fake backends in tests).
+//
 // Provides:
 //   - Status display (running, stopped)
 //   - Detection count
 //   - Start/Stop/Restart controls
-//   - Open Dashboard
 //   - Quit
 //
 // Air-gap ready: no network requests, purely local UI.
@@ -23,12 +27,46 @@ import (
 	"fmt"
 	"log"
 	"os"
-
-	"fyne.io/systray"
 )
 
 //go:embed rampart-shield-16.png
 var defaultIconData []byte
+
+// action enumerates the tray menu actions the user can trigger.
+type action int
+
+const (
+	actionStart action = iota
+	actionStop
+	actionRestart
+	actionQuit
+)
+
+// menuUI abstracts the systray-backed menu operations so the tray state
+// logic is unit-testable without a display server.
+type menuUI interface {
+	setStatusTitle(title string)
+	setDetectionsTitle(title string)
+	setStartEnabled(enabled bool)
+	setStopEnabled(enabled bool)
+}
+
+// backend abstracts the OS tray runtime: the real systray implementation
+// (build tag `tray`) or the headless-safe stub.
+type backend interface {
+	// run starts the native event loop, invoking onReady once the menu can
+	// be built, and blocks until the tray exits.
+	run(onReady, onExit func()) error
+	// quit terminates the native event loop.
+	quit()
+	// buildMenu constructs the menu and returns the controls used to
+	// update it. Only called from onReady (i.e. inside run).
+	buildMenu(port, targets int) menuUI
+	// actions delivers user menu clicks.
+	actions() <-chan action
+	// setIcon pushes raw icon bytes to the native tray.
+	setIcon(data []byte)
+}
 
 // Tray represents the system tray interface.
 type Tray struct {
@@ -37,13 +75,8 @@ type Tray struct {
 	ctx     context.Context
 	cancel  context.CancelFunc
 
-	// Menu items
-	mStatus     *systray.MenuItem
-	mDetections *systray.MenuItem
-	mStart      *systray.MenuItem
-	mStop       *systray.MenuItem
-	mRestart    *systray.MenuItem
-	mQuit       *systray.MenuItem
+	ui menuUI
+	bk backend
 
 	// State
 	detectionCount int64
@@ -61,56 +94,26 @@ func New(cfg Config) *Tray {
 	return &Tray{
 		port:    cfg.Port,
 		targets: cfg.Targets,
+		bk:      newBackend(),
 	}
 }
+
+// setBackend overrides the tray backend. Test-only hook.
+func (t *Tray) setBackend(b backend) { t.bk = b }
 
 // Run starts the system tray event loop.
 // This blocks until the tray is closed or the context is cancelled.
 func (t *Tray) Run(ctx context.Context, cancel context.CancelFunc) error {
 	t.ctx = ctx
 	t.cancel = cancel
-
-	systray.Run(t.onReady, t.onExit)
-	return nil
+	return t.bk.run(t.onReady, t.onExit)
 }
 
-// onReady is called when the system tray is ready.
+// onReady wires the menu UI, sets the initial state and starts the
+// menu-action loop. Invoked by the backend once the native menu exists.
 func (t *Tray) onReady() {
-	// Set tray icon — use a built-in 16x16 shield icon
-	systray.SetTitle("🛡️")
-	systray.SetTooltip("AegisGate Rampart — AI Security Proxy")
-
-	// Status section
-	t.mStatus = systray.AddMenuItem("Rampart: Starting...", "Current status")
-	t.mStatus.Disable()
-
-	t.mDetections = systray.AddMenuItem("Detections: 0", "Total threats detected")
-	t.mDetections.Disable()
-
-	systray.AddSeparator()
-
-	// Control section
-	t.mStart = systray.AddMenuItem("Start", "Start the proxy")
-	t.mStop = systray.AddMenuItem("Stop", "Stop the proxy")
-	t.mRestart = systray.AddMenuItem("Restart", "Restart the proxy")
-
-	systray.AddSeparator()
-
-	// Info section
-	portInfo := systray.AddMenuItem(fmt.Sprintf("Port: %d", t.port), "Proxy port")
-	portInfo.Disable()
-	targetInfo := systray.AddMenuItem(fmt.Sprintf("Targets: %d", t.targets), "Monitored AI API endpoints")
-	targetInfo.Disable()
-
-	systray.AddSeparator()
-
-	// Quit
-	t.mQuit = systray.AddMenuItem("Quit", "Quit AegisGate Rampart")
-
-	// Set initial state
+	t.ui = t.bk.buildMenu(t.port, t.targets)
 	t.SetRunning(true)
-
-	// Handle menu clicks
 	go t.handleMenu()
 }
 
@@ -119,56 +122,75 @@ func (t *Tray) onExit() {
 	log.Printf("rampart: System tray exiting")
 }
 
-// handleMenu processes menu item clicks.
+// handleMenu processes menu item clicks until quit or context cancellation.
 func (t *Tray) handleMenu() {
 	for {
 		select {
-		case <-t.mStart.ClickedCh:
-			t.SetRunning(true)
-			log.Printf("rampart: Proxy started via tray")
-		case <-t.mStop.ClickedCh:
-			t.SetRunning(false)
-			log.Printf("rampart: Proxy stopped via tray")
-		case <-t.mRestart.ClickedCh:
-			t.SetRunning(false)
-			t.SetRunning(true)
-			log.Printf("rampart: Proxy restarted via tray")
-		case <-t.mQuit.ClickedCh:
-			log.Printf("rampart: Quit requested via tray")
-			systray.Quit()
-			t.cancel()
-			return
+		case a := <-t.bk.actions():
+			if t.applyAction(a) {
+				return
+			}
 		case <-t.ctx.Done():
-			systray.Quit()
+			t.bk.quit()
 			return
 		}
 	}
 }
 
+// applyAction applies a menu action to the tray state. It returns true when
+// the action terminates the menu loop (Quit).
+func (t *Tray) applyAction(a action) bool {
+	switch a {
+	case actionStart:
+		t.SetRunning(true)
+		log.Printf("rampart: Proxy started via tray")
+	case actionStop:
+		t.SetRunning(false)
+		log.Printf("rampart: Proxy stopped via tray")
+	case actionRestart:
+		t.SetRunning(false)
+		t.SetRunning(true)
+		log.Printf("rampart: Proxy restarted via tray")
+	case actionQuit:
+		log.Printf("rampart: Quit requested via tray")
+		t.bk.quit()
+		t.cancel()
+		return true
+	}
+	return false
+}
+
 // SetRunning updates the tray status to running or stopped.
 func (t *Tray) SetRunning(running bool) {
 	t.running = running
+	if t.ui == nil {
+		return
+	}
 	if running {
-		t.mStatus.SetTitle("🛡️ Rampart: Active")
-		t.mStart.Disable()
-		t.mStop.Enable()
+		t.ui.setStatusTitle("🛡️ Rampart: Active")
+		t.ui.setStartEnabled(false)
+		t.ui.setStopEnabled(true)
 	} else {
-		t.mStatus.SetTitle("⏸️ Rampart: Stopped")
-		t.mStart.Enable()
-		t.mStop.Disable()
+		t.ui.setStatusTitle("⏸️ Rampart: Stopped")
+		t.ui.setStartEnabled(true)
+		t.ui.setStopEnabled(false)
 	}
 }
 
 // UpdateDetections updates the detection count in the tray.
 func (t *Tray) UpdateDetections(count int64) {
 	t.detectionCount = count
-	t.mDetections.SetTitle(fmt.Sprintf("Detections: %d", count))
+	if t.ui != nil {
+		t.ui.setDetectionsTitle(fmt.Sprintf("Detections: %d", count))
+	}
 }
 
 // IncrementDetections increments the detection counter.
 func (t *Tray) IncrementDetections() {
 	t.detectionCount++
-	t.mDetections.SetTitle(fmt.Sprintf("Detections: %d", t.detectionCount))
+	if t.ui != nil {
+		t.ui.setDetectionsTitle(fmt.Sprintf("Detections: %d", t.detectionCount))
+	}
 }
 
 // IsRunning returns whether the proxy is currently running.
@@ -176,9 +198,9 @@ func (t *Tray) IsRunning() bool {
 	return t.running
 }
 
-// SetIcon sets the tray icon from file data.
-func SetIconFromBytes(data []byte) {
-	systray.SetIcon(data)
+// SetIconFromBytes sets the tray icon from file data.
+func (t *Tray) SetIconFromBytes(data []byte) {
+	t.bk.setIcon(data)
 }
 
 // GetDefaultIconBytes returns a proper 16x16 green shield icon as PNG bytes.

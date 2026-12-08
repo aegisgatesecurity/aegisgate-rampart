@@ -9,9 +9,9 @@ HTTPS MITM proxy · 626 regex patterns · Monitor & Block modes · Zero telemetr
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Version](https://img.shields.io/badge/version-v0.11.3-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-74.5%25-brightgreen.svg)](#test-coverage)
+[![Coverage](https://img.shields.io/badge/coverage-95.0%25%20mean%20%7C%20all%20%E2%89%A590%25-brightgreen.svg)](#test-coverage)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml)
-[![Tests](https://img.shields.io/badge/tests-115%20files%20%7C%2032%20packages-blue.svg)](#test-coverage)
+[![Tests](https://img.shields.io/badge/tests-138%20files%20%7C%201%2C917%20funcs%20%7C%2030%20pkgs-blue.svg)](#test-coverage)
 [![Load Tests](https://img.shields.io/badge/load%20tests-7%20k6%20scenarios-success.svg)](#load-testing)
 [![Endpoints](https://img.shields.io/badge/endpoints-27%20AI%20APIs-9cf.svg)](#27-target-endpoints)
 [![Patent Pending](https://img.shields.io/badge/IP-Patent_Pending-8B5CF6?logo=uspto)](https://github.com/aegisgatesecurity/aegisgate-rampart#ip-notice)
@@ -45,8 +45,8 @@ Every headline number below is anchored to the code or a tagged release:
 |-------|------------------------|
 | **v0.11.3** | [Tagged release](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.11.3); `internal/version/version.go` |
 | **626 regex patterns** — full parity with Platform and Scanner | `internal/detectors/` (23 pattern files); parity test in `internal/detectors/parity_test.go` |
-| **115 test files · 32 packages · 1,627 test functions** | `go test ./... -race` — all passing |
-| **74.5% mean per-package coverage** | Honest recomputed mean (not a vanity aggregate) |
+| **138 test files · 32 packages · 1,917 test functions** | `go test ./... -race` — all passing |
+| **90% per-package coverage hard floor — no exemptions** | `scripts/check-package-coverage.sh` (wired into CI): every one of the 30 packages with statements is ≥90%; mean 95.0% |
 | **7 k6 load scenarios, 0.0000% crash rate** | `tests/load/k6/` — 7 scenario files, run-all harness |
 | **27 AI API endpoints across 10 providers** | `pkg/config/config.go` — 27 domain entries |
 | **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships in the binary |
@@ -381,10 +381,12 @@ See **[PRIVACY.md](PRIVACY.md)** for complete privacy documentation.
 
 | Metric | Value |
 |--------|-------|
-| Test files | 115 |
-| Packages tested | 32 |
-| Test functions | 1,627 |
-| Mean per-package coverage | 74.5% |
+| Test files | 138 |
+| Test functions | 1,917 |
+| Packages with coverage gate | 30 (all ≥90%) |
+| Mean per-package coverage | 95.0% |
+| Minimum per-package coverage | 90.5% (internal/certificate) |
+| Coverage gate | per-package 90% hard floor, no exemptions — `scripts/check-package-coverage.sh`, enforced in CI |
 | Load test scenarios | 7 (k6) |
 | Crash rate | 0.0000% |
 | Peak concurrent users | 2,000+ |

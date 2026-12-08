@@ -59,6 +59,14 @@ func NewManager() *Manager {
 func (m *Manager) GenerateSelfSigned() (*Certificate, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	return m.generateSelfSignedLocked()
+}
+
+// generateSelfSignedLocked implements self-signed CA generation without
+// taking the lock, so it can be called from other locked sections
+// (GenerateProxyCertificate). Fixes a self-deadlock when the CA had not
+// been generated yet and a proxy certificate was requested first.
+func (m *Manager) generateSelfSignedLocked() (*Certificate, error) {
 
 	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
 	if err != nil {
@@ -126,7 +134,7 @@ func (m *Manager) GenerateProxyCertificate(hostname string) (*Certificate, error
 	defer m.mu.Unlock()
 
 	if m.caCertificate == nil {
-		ca, err := m.GenerateSelfSigned()
+		ca, err := m.generateSelfSignedLocked()
 		if err != nil {
 			return nil, err
 		}

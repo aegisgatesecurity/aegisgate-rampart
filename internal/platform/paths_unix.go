@@ -26,6 +26,19 @@ func ConfigDir() string {
 	return filepath.Join(home, ".config", "aegisgate-rampart")
 }
 
+// dataDirForOS computes the data directory for a given OS and home dir.
+// Extracted from DataDir so the platform switch is unit-testable on any host.
+func dataDirForOS(goos, home string) string {
+	switch goos {
+	case "darwin":
+		// macOS: data lives alongside config in ~/Library/Application Support
+		return filepath.Join(home, "Library", "Application Support", "aegisgate-rampart")
+	default:
+		// Linux: data in ~/.local/share, config in ~/.config
+		return filepath.Join(home, ".local", "share", "aegisgate-rampart")
+	}
+}
+
 // DataDir returns the platform-appropriate data directory.
 // On Linux: ~/.local/share/aegisgate-rampart
 // On macOS: ~/Library/Application Support/aegisgate-rampart (same as ConfigDir)
@@ -35,14 +48,7 @@ func DataDir() string {
 	if err != nil {
 		return ConfigDir()
 	}
-	switch runtime.GOOS {
-	case "darwin":
-		// macOS: data lives alongside config in ~/Library/Application Support
-		return filepath.Join(home, "Library", "Application Support", "aegisgate-rampart")
-	default:
-		// Linux: data in ~/.local/share, config in ~/.config
-		return filepath.Join(home, ".local", "share", "aegisgate-rampart")
-	}
+	return dataDirForOS(runtime.GOOS, home)
 }
 
 // CacheDir returns the platform-appropriate cache directory.

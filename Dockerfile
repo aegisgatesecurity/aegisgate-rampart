@@ -34,7 +34,10 @@ WORKDIR /build
 # Copy the Rampart source
 COPY . ./rampart/
 
-# Pure-Go build (CGO disabled — ORT excised 2026-11-26, ML withdrawn)
+# Pure-Go build (CGO disabled — ORT excised 2026-11-26, ML withdrawn).
+# Headless on purpose: the real systray backend (-tags tray, see
+# `make build-desktop` / release.yml) requires CGO + GUI libs, which a
+# server container does not need; the tray stub reports this at runtime.
 WORKDIR /build/rampart
 ENV CGO_ENABLED=0
 RUN go build \

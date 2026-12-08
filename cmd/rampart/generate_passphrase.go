@@ -67,17 +67,23 @@ func runGeneratePassphrase(length int) error {
 
 // handleGeneratePassphrase handles the generate-passphrase subcommand
 func handleGeneratePassphrase(args []string) {
-	// Parse length flag for this subcommand
-	lengthFlag := flag.NewFlagSet("generate-passphrase", flag.ExitOnError)
-	length := lengthFlag.Int("length", 32, "Passphrase length (16-128 characters)")
-
-	if err := lengthFlag.Parse(args); err != nil {
-		fmt.Fprintf(os.Stderr, "Error parsing flags: %v\n", err)
-		os.Exit(1)
-	}
-
-	if err := runGeneratePassphrase(*length); err != nil {
+	if err := parseAndGeneratePassphrase(args); err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		os.Exit(1)
 	}
+}
+
+// parseAndGeneratePassphrase parses the length flag and generates a
+// passphrase. Extracted from handleGeneratePassphrase so error paths are
+// unit-testable without os.Exit.
+func parseAndGeneratePassphrase(args []string) error {
+	// Parse length flag for this subcommand
+	lengthFlag := flag.NewFlagSet("generate-passphrase", flag.ContinueOnError)
+	length := lengthFlag.Int("length", 32, "Passphrase length (16-128 characters)")
+
+	if err := lengthFlag.Parse(args); err != nil {
+		return fmt.Errorf("parsing flags: %w", err)
+	}
+
+	return runGeneratePassphrase(*length)
 }

@@ -49,95 +49,110 @@ func main() {
 	}
 
 	// Handle one-shot commands before starting proxy
-	if *trustFlag {
-		handleTrust()
-		return
-	}
-	if *autostartFlag {
-		handleAutoStart(true)
-		return
-	}
-	if *noAutostartFlag {
-		handleAutoStart(false)
-		return
-	}
-	if *statusFlag {
-		handleStatus()
+	if handleOneShotFlags() {
 		return
 	}
 
 	// Handle subcommands
 	if len(flag.Args()) > 0 {
-		switch flag.Arg(0) {
-		case "decrypt-audit":
-			handleDecryptAudit(flag.Args()[1:])
-			return
-		case "generate-passphrase":
-			handleGeneratePassphrase(flag.Args()[1:])
-			return
-		case "verify":
-			if err := runVerify(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "config-hash":
-			if err := runConfigHash(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "config-verify":
-			if err := runConfigVerify(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "config-check":
-			if err := runConfigCheck(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "webhook":
-			if err := runWebhookCmd(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "llm":
-			if err := runLLMList(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "scan":
-			if err := runScan(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "cosign":
-			if err := runCosignCmd(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
-		case "audit":
-			if err := runAuditCmd(flag.Args()[1:]); err != nil {
-				fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-				os.Exit(1)
-			}
-			return
+		if err := runSubcommand(flag.Arg(0), flag.Args()[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+			os.Exit(1)
 		}
+		return
 	}
 
-	cfg, err := config.Load(*configDirFlag)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "error loading config: %v\n", err)
+	if err := runProxy(); err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
 		os.Exit(1)
 	}
+}
 
+// handleOneShotFlags runs the flag-driven one-shot commands (--trust,
+// --autostart, --no-autostart, --status). Returns true when one ran and
+// the process should exit. Extracted from main so the wiring is
+// unit-testable.
+func handleOneShotFlags() bool {
+	if *trustFlag {
+		handleTrust()
+		return true
+	}
+	if *autostartFlag {
+		handleAutoStart(true)
+		return true
+	}
+	if *noAutostartFlag {
+		handleAutoStart(false)
+		return true
+	}
+	if *statusFlag {
+		handleStatus()
+		return true
+	}
+	return false
+}
+
+// runProxy loads the config, applies the CLI flags, and starts the proxy
+// (foreground or daemon). Extracted from main so the config assembly and
+// mode selection are unit-testable.
+func runProxy() error {
+	cfg, err := config.Load(*configDirFlag)
+	if err != nil {
+		return fmt.Errorf("loading config: %w", err)
+	}
+
+	if err := applyFlagsToConfig(cfg); err != nil {
+		return err
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	if *daemonFlag {
+		runDaemon(ctx, cancel, cfg)
+	} else {
+		runForeground(ctx, cancel, cfg)
+	}
+	return nil
+}
+
+// runSubcommand dispatches a named CLI subcommand. Extracted from main so
+// the full dispatch table is unit-testable without os.Exit.
+func runSubcommand(name string, args []string) error {
+	switch name {
+	case "decrypt-audit":
+		handleDecryptAudit(args)
+		return nil
+	case "generate-passphrase":
+		handleGeneratePassphrase(args)
+		return nil
+	case "verify":
+		return runVerify(args)
+	case "config-hash":
+		return runConfigHash(args)
+	case "config-verify":
+		return runConfigVerify(args)
+	case "config-check":
+		return runConfigCheck(args)
+	case "webhook":
+		return runWebhookCmd(args)
+	case "llm":
+		return runLLMList(args)
+	case "scan":
+		return runScan(args)
+	case "cosign":
+		return runCosignCmd(args)
+	case "audit":
+		return runAuditCmd(args)
+	default:
+		return fmt.Errorf("unknown subcommand: %s", name)
+	}
+}
+
+// applyFlagsToConfig overlays command-line flags onto the loaded config.
+// Extracted from main so flag-to-config wiring is unit-testable; the mode
+// validation returns an error instead of calling os.Exit.
+func applyFlagsToConfig(cfg *config.Config) error {
 	if *portFlag != 0 {
 		cfg.ProxyPort = *portFlag
 	}
@@ -169,8 +184,7 @@ func main() {
 	}
 	// Validate mode
 	if cfg.Mode != config.ModeMonitor && cfg.Mode != config.ModeBlock {
-		fmt.Fprintf(os.Stderr, "error: invalid mode %q (use \"monitor\" or \"block\")\n", cfg.Mode)
-		os.Exit(1)
+		return fmt.Errorf("invalid mode %q (use \"monitor\" or \"block\")", cfg.Mode)
 	}
 
 	// Configure pprof debug server if requested
@@ -195,15 +209,7 @@ func main() {
 			cfg.MetricsEndpoint = *metricsEndpointFlag
 		}
 	}
-
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	if *daemonFlag {
-		runDaemon(ctx, cancel, cfg)
-	} else {
-		runForeground(ctx, cancel, cfg)
-	}
+	return nil
 }
 
 // runForeground runs the proxy in foreground mode (terminal output).
@@ -328,16 +334,23 @@ func handleTrust() {
 
 // handleAutoStart handles the --autostart and --no-autostart flags.
 func handleAutoStart(enable bool) {
+	if err := runAutoStart(enable); err != nil {
+		fmt.Fprintf(os.Stderr, "error: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+// runAutoStart configures or removes auto-start. Extracted from
+// handleAutoStart so error paths are unit-testable without os.Exit.
+func runAutoStart(enable bool) error {
 	execPath, err := os.Executable()
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error: could not determine executable path: %v\n", err)
-		os.Exit(1)
+		return fmt.Errorf("could not determine executable path: %w", err)
 	}
 	mgr := autostart.New(execPath)
 	if enable {
 		if err := mgr.Enable(); err != nil {
-			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			os.Exit(1)
+			return err
 		}
 		fmt.Printf("✅ Auto-start enabled on %s\n", runtime.GOOS)
 		if runtime.GOOS == "windows" {
@@ -345,11 +358,11 @@ func handleAutoStart(enable bool) {
 		}
 	} else {
 		if err := mgr.Disable(); err != nil {
-			fmt.Fprintf(os.Stderr, "error: %v\n", err)
-			os.Exit(1)
+			return err
 		}
 		fmt.Printf("✅ Auto-start disabled on %s\n", runtime.GOOS)
 	}
+	return nil
 }
 
 // handleStatus handles the --status flag: show proxy status and trust status.

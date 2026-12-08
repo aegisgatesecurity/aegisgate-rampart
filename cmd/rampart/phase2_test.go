@@ -68,6 +68,11 @@ func TestHandleTrust_NoCert(t *testing.T) {
 }
 
 func TestHandleStatus_NoDaemonRunning(t *testing.T) {
+	// Hermetic: point the config dir at a temp root so a real daemon
+	// running on this machine (or a leftover PID file) cannot flip the
+	// status to "running" and fail the assertion.
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), ".config"))
+
 	// Capture stdout
 	old := os.Stdout
 	r, w, _ := os.Pipe()

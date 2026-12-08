@@ -1,16 +1,24 @@
-.PHONY: build test clean lint coverage test-coverage docker-dev docker-test docker-lint docker-clean
+.PHONY: build build-desktop test clean lint coverage test-coverage docker-dev docker-test docker-lint docker-clean
 
 BINARY_NAME=rampart
 VERSION=$(shell cat VERSION)
 BUILD_DIR=bin
 LDFLAGS=-ldflags "-s -w -X main.versionFlag=$(VERSION)"
 
-# Packages that are inherently difficult to test in CI
-# (platform-specific, GUI, main entry points)
-COVERAGE_EXCLUDE=cmd/rampart,internal/tray
+# 2026-12-07 doctrine: 90% per-package coverage is a universal hard floor —
+# NO exemptions. cmd/rampart (extracted run() seams) and internal/tray
+# (build-tag backend) both meet the floor, so the old COVERAGE_EXCLUDE list
+# is retired; the gate is scripts/check-package-coverage.sh.
+COVERAGE_EXCLUDE=
 
 build:
 	go build $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/rampart
+
+# Desktop build: compiles the real systray backend (-tags tray, needs CGO +
+# GUI libs on Linux; native on macOS/Windows). The default `build` target
+# and the Docker image stay headless on purpose (tray stub reports clearly).
+build-desktop:
+	CGO_ENABLED=1 go build -tags tray $(LDFLAGS) -o $(BUILD_DIR)/$(BINARY_NAME) ./cmd/rampart
 
 test:
 	go test -v -race ./...
@@ -23,19 +31,12 @@ coverage:
 	@echo "=== Total Coverage ==="
 	@go tool cover -func=coverage.out | grep total
 
-test-coverage: coverage
+test-coverage:
 	@mkdir -p build
 	@echo ""
-	@echo "=== Checking total coverage (excluding untestable packages) ==="
-	@go test -count=1 -coverprofile=build/coverage-filtered.out -covermode=atomic \
-		$$(go list ./... | grep -v "cmd/rampart" | grep -v "internal/tray") 2>/dev/null
-	@TOTAL=$$(go tool cover -func=build/coverage-filtered.out | grep total | awk '{print $$3}' | tr -d '%'); \
-	echo "Coverage (excluding cmd/rampart, internal/tray): $${TOTAL}%"; \
-	if [ "$$(echo "$$TOTAL >= 80" | bc)" != "1" ]; then \
-		echo "FAIL: coverage $${TOTAL}% < 80%"; \
-		exit 1; \
-	fi; \
-	echo "PASS: coverage $${TOTAL}% >= 80%"
+	@echo "=== Per-package coverage gate (90% hard floor, no exemptions) ==="
+	@go test -count=1 -cover ./... 2>&1 | tee build/test-output.txt
+	@scripts/check-package-coverage.sh build/test-output.txt
 
 lint:
 	gofmt -l -s .

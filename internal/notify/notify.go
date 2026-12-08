@@ -125,7 +125,13 @@ func (n *Notifier) Send(notif Notification) error {
 
 	icon := n.resolveIcon(notif.Icon)
 
-	switch runtime.GOOS {
+	return n.sendForOS(runtime.GOOS, notif, icon)
+}
+
+// sendForOS delivers a notification for an explicit platform so every
+// platform branch is unit-testable on any host.
+func (n *Notifier) sendForOS(goos string, notif Notification, icon string) error {
+	switch goos {
 	case "linux":
 		return n.notifyLinux(notif, icon)
 	case "darwin":
@@ -190,16 +196,19 @@ func (n *Notifier) notifyLinux(notif Notification, icon string) error {
 	return cmd.Run()
 }
 
+// escapeAppleScriptString neutralizes backslashes FIRST, then double quotes.
+// Without escaping backslashes, an attacker who controls notification
+// content can break out of the AppleScript string context and execute
+// arbitrary commands via `do shell script` (CRITICAL FIX C1).
+func escapeAppleScriptString(s string) string {
+	s = strings.ReplaceAll(s, `\`, `\\`)
+	return strings.ReplaceAll(s, `"`, `\"`)
+}
+
 // notifyDarwin uses osascript for macOS desktop notifications.
 func (n *Notifier) notifyDarwin(notif Notification) error {
-	// CRITICAL FIX (C1): Escape backslashes FIRST, then double quotes.
-	// Without escaping backslashes, an attacker who controls notification
-	// content can break out of the AppleScript string context and execute
-	// arbitrary commands via `do shell script`.
-	body := strings.ReplaceAll(notif.Body, `\`, `\\`)
-	body = strings.ReplaceAll(body, `"`, `\"`)
-	title := strings.ReplaceAll(notif.Title, `\`, `\\`)
-	title = strings.ReplaceAll(title, `"`, `\"`)
+	body := escapeAppleScriptString(notif.Body)
+	title := escapeAppleScriptString(notif.Title)
 
 	script := fmt.Sprintf(`display notification "%s" with title "%s"`, body, title)
 	cmd := exec.Command("osascript", "-e", script)

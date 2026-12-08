@@ -40,8 +40,12 @@ func New(binPath string) *Manager {
 }
 
 // Enable configures auto-start for the current platform.
-func (m *Manager) Enable() error {
-	switch runtime.GOOS {
+func (m *Manager) Enable() error { return m.enableForOS(runtime.GOOS) }
+
+// enableForOS dispatches auto-start enablement for an explicit OS so the
+// full platform matrix is unit-testable on any host.
+func (m *Manager) enableForOS(goos string) error {
+	switch goos {
 	case "darwin":
 		return m.enableDarwin()
 	case "linux":
@@ -49,13 +53,16 @@ func (m *Manager) Enable() error {
 	case "windows":
 		return m.enableWindows()
 	default:
-		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+		return fmt.Errorf("unsupported platform: %s", goos)
 	}
 }
 
 // Disable removes auto-start configuration.
-func (m *Manager) Disable() error {
-	switch runtime.GOOS {
+func (m *Manager) Disable() error { return m.disableForOS(runtime.GOOS) }
+
+// disableForOS dispatches auto-start removal for an explicit OS.
+func (m *Manager) disableForOS(goos string) error {
+	switch goos {
 	case "darwin":
 		return m.disableDarwin()
 	case "linux":
@@ -63,13 +70,16 @@ func (m *Manager) Disable() error {
 	case "windows":
 		return m.disableWindows()
 	default:
-		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+		return fmt.Errorf("unsupported platform: %s", goos)
 	}
 }
 
 // IsEnabled returns whether auto-start is configured.
-func (m *Manager) IsEnabled() bool {
-	switch runtime.GOOS {
+func (m *Manager) IsEnabled() bool { return m.isEnabledForOS(runtime.GOOS) }
+
+// isEnabledForOS reports auto-start state for an explicit OS.
+func (m *Manager) isEnabledForOS(goos string) bool {
+	switch goos {
 	case "darwin":
 		return m.isEnabledDarwin()
 	case "linux":
@@ -177,18 +187,29 @@ func (m *Manager) isEnabledLinux() bool {
 
 // --- Windows (Registry) ---
 
+// regFileContent renders the .reg fallback payload used when a direct
+// registry write is not possible. Extracted for testability.
+func (m *Manager) regFileContent() string {
+	return fmt.Sprintf(`Windows Registry Editor Version 5.00
+
+[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run]
+"%s"="%s --daemon"
+`, regKeyName, m.binPath)
+}
+
 func (m *Manager) enableWindows() error {
 	// Try direct registry write first (seamless, no user action needed)
 	if err := enableWindowsRegistry(m.binPath + " --daemon"); err == nil {
 		return nil
 	}
 	// Fallback: generate .reg file for manual import
-	regContent := fmt.Sprintf(`Windows Registry Editor Version 5.00
+	return m.writeRegFallback()
+}
 
-[HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run]
-"%s"="%s --daemon"
-`, regKeyName, m.binPath)
-
+// writeRegFallback writes the .reg file for manual import. Extracted so the
+// fallback rendering is unit-testable on non-Windows hosts.
+func (m *Manager) writeRegFallback() error {
+	regContent := m.regFileContent()
 	regPath := filepath.Join(platform.ConfigDir(), "rampart-autostart.reg")
 	if err := os.MkdirAll(filepath.Dir(regPath), 0755); err != nil {
 		return err

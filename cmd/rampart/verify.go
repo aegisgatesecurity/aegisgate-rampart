@@ -119,7 +119,10 @@ func runVerify(args []string) error {
 	result, err := verifier.Verify(binaryPath, *checksumFile, *signatureFile, *publicKeyFile)
 	if err != nil {
 		if *jsonOutput {
-			return printJSONError(err)
+			// Print the structured error payload, then propagate the error so
+			// the CLI still exits non-zero on JSON failures.
+			_ = printJSONError(err)
+			return err
 		}
 		return err
 	}

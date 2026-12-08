@@ -54,13 +54,23 @@ func runDecryptAudit(passphrase, inputPath, outputPath string) error {
 
 // handleDecryptAudit handles the decrypt-audit subcommand
 func handleDecryptAudit(args []string) {
+	if err := runDecryptAuditCommand(args); err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		os.Exit(1)
+	}
+}
+
+// runDecryptAuditCommand parses decrypt-audit arguments and decrypts.
+// Extracted from handleDecryptAudit so error paths are unit-testable
+// without os.Exit.
+func runDecryptAuditCommand(args []string) error {
 	if len(args) < 2 {
 		fmt.Fprintf(os.Stderr, "Usage: rampart decrypt-audit [options] <input.log.enc> <output.log>\n")
 		fmt.Fprintf(os.Stderr, "\nOptions:\n")
 		fmt.Fprintf(os.Stderr, "  --audit-key-passphrase  Passphrase used to encrypt the audit log\n")
 		fmt.Fprintf(os.Stderr, "\nExample:\n")
 		fmt.Fprintf(os.Stderr, "  rampart decrypt-audit --audit-key-passphrase=\"secret\" audit.log.enc decrypted.log\n")
-		os.Exit(1)
+		return fmt.Errorf("input and output file required")
 	}
 
 	inputPath := args[0]
@@ -79,8 +89,5 @@ func handleDecryptAudit(args []string) {
 		}
 	}
 
-	if err := runDecryptAudit(passphrase, inputPath, outputPath); err != nil {
-		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
-		os.Exit(1)
-	}
+	return runDecryptAudit(passphrase, inputPath, outputPath)
 }

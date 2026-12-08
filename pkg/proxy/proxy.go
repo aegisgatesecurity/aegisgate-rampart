@@ -71,6 +71,7 @@ type Proxy struct {
 	targets     map[string]bool // domain → intercept?
 	targetPorts map[string]int  // domain → upstream port (0 = protocol default)
 	mu          sync.RWMutex
+	serverMu    sync.Mutex // guards server/pprofServer across Start/Shutdown
 	stats       ProxyStats
 
 	// Graceful shutdown
@@ -311,25 +312,39 @@ func certDir() string {
 
 // Start begins listening for HTTPS connections.
 func (p *Proxy) Start(ctx context.Context) error {
+	// Snapshot the config under the same lock ReloadConfig uses: a SIGHUP
+	// hot-reload can run concurrently with startup, and every cfg read in
+	// Start must go through the immutable snapshot (no data race).
+	p.mu.RLock()
+	cfgSnap := p.cfg
+	p.mu.RUnlock()
+
 	// CRITICAL-3 FIX: bind to localhost by default, not 0.0.0.0
 	// This prevents the proxy from being used as an open proxy by
 	// network-adjacent attackers. Users who need remote access should
 	// use a reverse proxy or SSH tunnel.
 	// Override via --bind flag or bind_addr in config (e.g., for Docker).
-	bindAddr := p.cfg.BindAddr
+	bindAddr := cfgSnap.BindAddr
 	if bindAddr == "" {
 		bindAddr = "127.0.0.1"
 	}
-	addr := fmt.Sprintf("%s:%d", bindAddr, p.cfg.ProxyPort)
+	addr := fmt.Sprintf("%s:%d", bindAddr, cfgSnap.ProxyPort)
+	p.mu.Lock()
 	p.stats.StartTime = time.Now()
+	p.mu.Unlock()
 
-	// Create HTTP server with our handler
-	p.server = &http.Server{
+	// Create HTTP server with our handler. serverMu guards p.server (and
+	// p.pprofServer) so Shutdown can be invoked concurrently with Start
+	// without a data race.
+	srv := &http.Server{
 		Addr:              addr,
 		Handler:           http.HandlerFunc(p.handleRequest),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       120 * time.Second,
 	}
+	p.serverMu.Lock()
+	p.server = srv
+	p.serverMu.Unlock()
 
 	// Start listener
 	listener, err := net.Listen("tcp", addr)
@@ -338,18 +353,18 @@ func (p *Proxy) Start(ctx context.Context) error {
 	}
 
 	fmt.Printf("rampart: Listening on %s\n", addr)
-	fmt.Printf("rampart: Intercepting %d AI API endpoints\n", len(p.cfg.Targets))
+	fmt.Printf("rampart: Intercepting %d AI API endpoints\n", len(cfgSnap.Targets))
 	modeLabel := "MONITOR"
-	if p.cfg.Mode == ModeBlock {
+	if cfgSnap.Mode == ModeBlock {
 		modeLabel = "BLOCK"
 	}
 	fmt.Printf("rampart: Detection engine ready (%d regex patterns + ML) — mode: %s\n", detectors.TotalCompiledPatterns(), modeLabel)
 
 	// Start pprof debug server if configured
-	if p.cfg.PprofAddr != "" {
+	if cfgSnap.PprofAddr != "" {
 		// CRITICAL-4 FIX: wrap pprof with token-based authentication
 		// and bind to localhost only
-		pprofAddr := p.cfg.PprofAddr
+		pprofAddr := cfgSnap.PprofAddr
 		// Ensure localhost binding
 		if strings.HasPrefix(pprofAddr, ":") {
 			pprofAddr = "127.0.0.1" + pprofAddr
@@ -375,10 +390,13 @@ func (p *Proxy) Start(ctx context.Context) error {
 			}
 			pprofMux.ServeHTTP(w, r)
 		})
-		p.pprofServer = &http.Server{Addr: pprofAddr, Handler: authMux}
+		pprofSrv := &http.Server{Addr: pprofAddr, Handler: authMux}
+		p.serverMu.Lock()
+		p.pprofServer = pprofSrv
+		p.serverMu.Unlock()
 		go func() {
 			log.Printf("rampart: pprof debug server listening on %s (auth token: %s)", pprofAddr, p.pprofToken)
-			if err := p.pprofServer.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			if err := pprofSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 				log.Printf("rampart: pprof server error: %v", err)
 			}
 		}()
@@ -390,14 +408,14 @@ func (p *Proxy) Start(ctx context.Context) error {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), p.shutdownTimeout)
 		defer cancel()
 		log.Printf("rampart: shutting down, draining connections for up to %v...", p.shutdownTimeout)
-		if err := p.server.Shutdown(shutdownCtx); err != nil {
+		if err := srv.Shutdown(shutdownCtx); err != nil {
 			log.Printf("rampart: shutdown error: %v", err)
-			_ = p.server.Close()
+			_ = srv.Close()
 		}
 		log.Printf("rampart: shutdown complete")
 	}()
 
-	if err := p.server.Serve(listener); err != nil && err != http.ErrServerClosed {
+	if err := srv.Serve(listener); err != nil && err != http.ErrServerClosed {
 		return fmt.Errorf("serve: %w", err)
 	}
 
@@ -429,19 +447,22 @@ func (p *Proxy) Shutdown() {
 	}
 
 	// Shut down pprof debug server
-	if p.pprofServer != nil {
+	p.serverMu.Lock()
+	pprofSrv, mainSrv := p.pprofServer, p.server
+	p.serverMu.Unlock()
+	if pprofSrv != nil {
 		pprofCtx, pprofCancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer pprofCancel()
-		if err := p.pprofServer.Shutdown(pprofCtx); err != nil {
+		if err := pprofSrv.Shutdown(pprofCtx); err != nil {
 			log.Printf("rampart: pprof shutdown error: %v", err)
 		}
 	}
-	if p.server != nil {
+	if mainSrv != nil {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), p.shutdownTimeout)
 		defer cancel()
-		if err := p.server.Shutdown(shutdownCtx); err != nil {
+		if err := mainSrv.Shutdown(shutdownCtx); err != nil {
 			log.Printf("rampart: forced shutdown: %v", err)
-			_ = p.server.Close()
+			_ = mainSrv.Close()
 		}
 	}
 }

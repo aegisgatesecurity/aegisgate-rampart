@@ -13,6 +13,10 @@
 //   - Linux:   cp to /usr/local/share/ca-certificates/ + update-ca-certificates
 //   - Windows: certutil -addstore (Trusted Root CAs)
 //
+// The OS command shells are separated from the decision logic via the
+// runner seam (check/setup *With functions) so every platform path is
+// unit-testable on any host.
+//
 // =========================================================================
 
 package catrust
@@ -43,10 +47,29 @@ type SetupResult struct {
 	Command string `json:"command,omitempty"`
 }
 
+// runner executes an OS command and returns combined output. Extracted so
+// platform shells are testable with fakes.
+type runner func(name string, args ...string) (output string, err error)
+
+// execRunner is the production runner.
+func execRunner(name string, args ...string) (string, error) {
+	cmd := exec.Command(name, args...)
+	out, err := cmd.CombinedOutput()
+	return string(out), err
+}
+
+// linuxTrustStorePath is where the Linux system trust store expects our CA.
+const linuxTrustStorePath = "/usr/local/share/ca-certificates/aegisgate-rampart-ca.crt"
+
 // CheckTrust checks if the CA certificate is trusted by the system.
 func CheckTrust(certPath string) Status {
+	return checkTrustForOS(runtime.GOOS, execRunner, certPath)
+}
+
+// checkTrustForOS dispatches trust checking for an explicit platform.
+func checkTrustForOS(goos string, run runner, certPath string) Status {
 	status := Status{
-		Platform: runtime.GOOS,
+		Platform: goos,
 		CertPath: certPath,
 	}
 
@@ -55,15 +78,15 @@ func CheckTrust(certPath string) Status {
 		return status
 	}
 
-	switch runtime.GOOS {
+	switch goos {
 	case "darwin":
-		return checkTrustDarwin(certPath)
+		return checkTrustDarwinWith(run, certPath)
 	case "linux":
-		return checkTrustLinux(certPath)
+		return checkTrustLinuxWith(certPath)
 	case "windows":
-		return checkTrustWindows(certPath)
+		return checkTrustWindowsWith(run, certPath)
 	default:
-		status.Message = fmt.Sprintf("Unsupported platform: %s", runtime.GOOS)
+		status.Message = fmt.Sprintf("Unsupported platform: %s", goos)
 		return status
 	}
 }
@@ -71,6 +94,11 @@ func CheckTrust(certPath string) Status {
 // SetupTrust installs the CA certificate into the system trust store.
 // Requires elevated privileges on most platforms.
 func SetupTrust(certPath string) SetupResult {
+	return setupTrustForOS(runtime.GOOS, execRunner, certPath)
+}
+
+// setupTrustForOS dispatches trust installation for an explicit platform.
+func setupTrustForOS(goos string, run runner, certPath string) SetupResult {
 	if _, err := os.Stat(certPath); err != nil {
 		return SetupResult{
 			Success: false,
@@ -78,28 +106,34 @@ func SetupTrust(certPath string) SetupResult {
 		}
 	}
 
-	switch runtime.GOOS {
+	switch goos {
 	case "darwin":
-		return setupTrustDarwin(certPath)
+		return setupTrustDarwinWith(run, certPath)
 	case "linux":
-		return setupTrustLinux(certPath)
+		return setupTrustLinuxWith(run, certPath)
 	case "windows":
-		return setupTrustWindows(certPath)
+		return setupTrustWindowsWith(run, certPath)
 	default:
 		return SetupResult{
 			Success: false,
-			Message: fmt.Sprintf("Unsupported platform: %s", runtime.GOOS),
+			Message: fmt.Sprintf("Unsupported platform: %s", goos),
 		}
 	}
 }
 
 // GetInstructions returns human-readable instructions for manual trust setup.
 func GetInstructions(certPath string) string {
+	return GetInstructionsForOS(runtime.GOOS, certPath)
+}
+
+// GetInstructionsForOS renders instructions for an explicit platform so all
+// platform branches are unit-testable on any host.
+func GetInstructionsForOS(goos, certPath string) string {
 	var sb strings.Builder
 	sb.WriteString("=== AegisGate Rampart — CA Certificate Trust Setup ===\n\n")
 	sb.WriteString(fmt.Sprintf("CA certificate: %s\n\n", certPath))
 
-	switch runtime.GOOS {
+	switch goos {
 	case "darwin":
 		sb.WriteString("macOS — Automatic setup (requires sudo):\n")
 		sb.WriteString(fmt.Sprintf("  sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain %s\n\n", certPath))
@@ -110,7 +144,7 @@ func GetInstructions(certPath string) string {
 		sb.WriteString("  4. Double-click it, expand 'Trust', set to 'Always Trust'\n")
 
 	case "linux":
-		dest := "/usr/local/share/ca-certificates/aegisgate-rampart-ca.crt"
+		dest := linuxTrustStorePath
 		sb.WriteString("Linux — Automatic setup (requires sudo):\n")
 		sb.WriteString(fmt.Sprintf("  sudo cp %s %s\n", certPath, dest))
 		sb.WriteString("  sudo update-ca-certificates\n\n")
@@ -136,7 +170,7 @@ func GetInstructions(certPath string) string {
 
 // --- macOS ---
 
-func checkTrustDarwin(certPath string) Status {
+func checkTrustDarwinWith(run runner, certPath string) Status {
 	status := Status{Trusted: false, Platform: "darwin", CertPath: certPath}
 	// If the cert file doesn't exist, it can't be trusted
 	if _, err := os.Stat(certPath); err != nil {
@@ -144,8 +178,7 @@ func checkTrustDarwin(certPath string) Status {
 		return status
 	}
 	// Check if cert is in the System keychain
-	cmd := exec.Command("security", "find-certificate", "-c", "AegisGate CA", "/Library/Keychains/System.keychain")
-	if cmd.Run() == nil {
+	if _, err := run("security", "find-certificate", "-c", "AegisGate CA", "/Library/Keychains/System.keychain"); err == nil {
 		status.Trusted = true
 		status.Message = "CA certificate is trusted (System keychain)"
 	} else {
@@ -154,31 +187,30 @@ func checkTrustDarwin(certPath string) Status {
 	return status
 }
 
-func setupTrustDarwin(certPath string) SetupResult {
-	cmd := exec.Command("sudo", "security", "add-trusted-cert", "-d", "-r", "trustRoot",
-		"-k", "/Library/Keychains/System.keychain", certPath)
-	output, err := cmd.CombinedOutput()
+func setupTrustDarwinWith(run runner, certPath string) SetupResult {
+	args := []string{"security", "add-trusted-cert", "-d", "-r", "trustRoot",
+		"-k", "/Library/Keychains/System.keychain", certPath}
+	output, err := run("sudo", args...)
 	if err != nil {
 		return SetupResult{
 			Success: false,
-			Message: fmt.Sprintf("Failed to install CA certificate: %s\n%s", err, string(output)),
-			Command: cmd.String(),
+			Message: fmt.Sprintf("Failed to install CA certificate: %s\n%s", err, output),
+			Command: "sudo " + strings.Join(args, " "),
 		}
 	}
 	return SetupResult{
 		Success: true,
 		Message: "CA certificate installed and trusted in macOS System keychain",
-		Command: cmd.String(),
+		Command: "sudo " + strings.Join(args, " "),
 	}
 }
 
 // --- Linux ---
 
-func checkTrustLinux(certPath string) Status {
+func checkTrustLinuxWith(certPath string) Status {
 	status := Status{Trusted: false, Platform: "linux", CertPath: certPath}
 	// Check if cert exists in the system trust store
-	dest := "/usr/local/share/ca-certificates/aegisgate-rampart-ca.crt"
-	if _, err := os.Stat(dest); err == nil {
+	if _, err := os.Stat(linuxTrustStorePath); err == nil {
 		status.Trusted = true
 		status.Message = "CA certificate is trusted (system trust store)"
 	} else {
@@ -187,42 +219,38 @@ func checkTrustLinux(certPath string) Status {
 	return status
 }
 
-func setupTrustLinux(certPath string) SetupResult {
-	dest := "/usr/local/share/ca-certificates/aegisgate-rampart-ca.crt"
-	cmd := exec.Command("sudo", "cp", certPath, dest)
-	if output, err := cmd.CombinedOutput(); err != nil {
+func setupTrustLinuxWith(run runner, certPath string) SetupResult {
+	if output, err := run("sudo", "cp", certPath, linuxTrustStorePath); err != nil {
 		return SetupResult{
 			Success: false,
-			Message: fmt.Sprintf("Failed to copy certificate: %s\n%s", err, string(output)),
-			Command: cmd.String(),
+			Message: fmt.Sprintf("Failed to copy certificate: %s\n%s", err, output),
+			Command: fmt.Sprintf("sudo cp %s %s", certPath, linuxTrustStorePath),
 		}
 	}
-	cmd = exec.Command("sudo", "update-ca-certificates")
-	if output, err := cmd.CombinedOutput(); err != nil {
+	if output, err := run("sudo", "update-ca-certificates"); err != nil {
 		return SetupResult{
 			Success: false,
-			Message: fmt.Sprintf("Failed to update CA certificates: %s\n%s", err, string(output)),
-			Command: cmd.String(),
+			Message: fmt.Sprintf("Failed to update CA certificates: %s\n%s", err, output),
+			Command: "sudo update-ca-certificates",
 		}
 	}
 	return SetupResult{
 		Success: true,
 		Message: "CA certificate installed and trusted in Linux system trust store",
-		Command: fmt.Sprintf("sudo cp %s %s && sudo update-ca-certificates", certPath, dest),
+		Command: fmt.Sprintf("sudo cp %s %s && sudo update-ca-certificates", certPath, linuxTrustStorePath),
 	}
 }
 
 // --- Windows ---
 
-func checkTrustWindows(certPath string) Status {
+func checkTrustWindowsWith(run runner, certPath string) Status {
 	status := Status{Trusted: false, Platform: "windows", CertPath: certPath}
 	// If the cert file doesn't exist, it can't be trusted
 	if _, err := os.Stat(certPath); err != nil {
 		status.Message = fmt.Sprintf("CA certificate not found: %s", certPath)
 		return status
 	}
-	cmd := exec.Command("certutil", "-store", "-user", "Root", "AegisGate CA")
-	if cmd.Run() == nil {
+	if _, err := run("certutil", "-store", "-user", "Root", "AegisGate CA"); err == nil {
 		status.Trusted = true
 		status.Message = "CA certificate is trusted (Windows certificate store)"
 	} else {
@@ -231,20 +259,20 @@ func checkTrustWindows(certPath string) Status {
 	return status
 }
 
-func setupTrustWindows(certPath string) SetupResult {
-	cmd := exec.Command("certutil", "-addstore", "-user", "Root", certPath)
-	output, err := cmd.CombinedOutput()
+func setupTrustWindowsWith(run runner, certPath string) SetupResult {
+	args := []string{"-addstore", "-user", "Root", certPath}
+	output, err := run("certutil", args...)
 	if err != nil {
 		return SetupResult{
 			Success: false,
-			Message: fmt.Sprintf("Failed to install CA certificate: %s\n%s", err, string(output)),
-			Command: cmd.String(),
+			Message: fmt.Sprintf("Failed to install CA certificate: %s\n%s", err, output),
+			Command: "certutil " + strings.Join(args, " "),
 		}
 	}
 	return SetupResult{
 		Success: true,
 		Message: "CA certificate installed and trusted in Windows certificate store",
-		Command: cmd.String(),
+		Command: "certutil " + strings.Join(args, " "),
 	}
 }
 

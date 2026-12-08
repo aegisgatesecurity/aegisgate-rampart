@@ -13,7 +13,7 @@ import (
 )
 
 func TestSend_DisabledIsNoOp_Floor(t *testing.T) {
-	n := New("")
+	n, _ := newCapturing("")
 	n.Disable()
 	if n.IsEnabled() {
 		t.Fatal("Disable must clear the enabled flag")
@@ -28,41 +28,80 @@ func TestSend_DisabledIsNoOp_Floor(t *testing.T) {
 }
 
 func TestSendForOS_PlatformMatrix(t *testing.T) {
-	n := New("")
+	fb := &fakeBeeep{}
+	restore := installBeeepFake(fb)
+	defer restore()
+
+	n, fr := newCapturing("")
 	notif := Notification{Title: "hello", Body: "world"}
-	// All platforms must at least return without panicking; on a test host
-	// the native notifiers are absent, so an error is expected and fine.
-	for _, goos := range []string{"linux", "darwin", "windows", "plan9"} {
-		err := n.sendForOS(goos, notif, "")
-		if err == nil {
-			t.Logf("%s: notification backend reported success on this host", goos)
+	// Every platform must dispatch through the fake — no real command or
+	// toast is ever executed.
+	cases := []struct {
+		goos string
+		want string // expected command name, or "beeep" for the toast path
+	}{
+		{"linux", "notify-send"},
+		{"darwin", "osascript"},
+		{"windows", "beeep"},
+		{"plan9", "beeep"},
+	}
+	for _, tc := range cases {
+		beforeCmd := fr.count()
+		beforeBeeep := len(fb.titles)
+		if err := n.sendForOS(tc.goos, notif, ""); err != nil {
+			t.Fatalf("sendForOS(%s): %v", tc.goos, err)
+		}
+		switch tc.want {
+		case "beeep":
+			if len(fb.titles) == beforeBeeep {
+				t.Errorf("%s: expected a beeep toast, got none", tc.goos)
+			}
+		default:
+			if fr.count() != beforeCmd+1 || fr.last().Name != tc.want {
+				t.Errorf("%s: expected command %q, got %+v", tc.goos, tc.want, fr.last())
+			}
 		}
 	}
 }
 
 func TestNotifyLinux_UsesNotifySend(t *testing.T) {
-	// On hosts without notify-send this errors; with a fake on PATH it
-	// succeeds. Cover both observable outcomes deterministically:
-	n := New("")
-	if err := n.notifyLinux(Notification{Title: "t", Body: "b"}, "/icon.png"); err == nil {
-		t.Log("notify-send present on host; success path covered")
-	} else {
-		t.Logf("notify-send absent; error path covered: %v", err)
+	n, fr := newCapturing("")
+	if err := n.notifyLinux(Notification{Title: "t", Body: "b"}, "/icon.png"); err != nil {
+		t.Fatalf("notifyLinux: %v", err)
 	}
+	c := fr.last()
+	if c.Name != "notify-send" {
+		t.Fatalf("command = %q, want notify-send", c.Name)
+	}
+	if len(c.Args) < 3 || c.Args[0] != "-i" || c.Args[1] != "/icon.png" {
+		t.Errorf("icon args = %v, want -i /icon.png leading", c.Args)
+	}
+
 	// Icon argument must only be added when non-empty.
-	n2 := New("")
-	_ = n2.notifyLinux(Notification{Title: "t", Body: "b"}, "")
+	n2, fr2 := newCapturing("")
+	if err := n2.notifyLinux(Notification{Title: "t", Body: "b"}, ""); err != nil {
+		t.Fatalf("notifyLinux empty icon: %v", err)
+	}
+	c2 := fr2.last()
+	if len(c2.Args) != 2 || c2.Args[0] != "t" || c2.Args[1] != "b" {
+		t.Errorf("args = %v, want exactly [t b]", c2.Args)
+	}
 }
 
-// TestNotifyDarwin_Escaping_Floor mirrors notify_darwin_test.go's coverage
-// on hosts where osascript is absent; the distinct name avoids colliding
-// with the darwin-tagged twin when building/test-compiling for macOS.
+// TestNotifyDarwin_Escaping_Floor asserts the AppleScript escaping on every
+// host via the fake runner — osascript is never executed.
 func TestNotifyDarwin_Escaping_Floor(t *testing.T) {
-	// osascript is absent on non-macOS hosts, so notifyDarwin errors; the
-	// escaping logic is asserted directly below. Here we only assert the
-	// call is safe and returns an error (command not found) on this host.
-	n := New("")
-	_ = n.notifyDarwin(Notification{Title: `say "hi"`, Body: `do shell script "rm -rf /"`})
+	n, fr := newCapturing("")
+	if err := n.notifyDarwin(Notification{Title: `say "hi"`, Body: `do shell script "rm -rf /"`}); err != nil {
+		t.Fatalf("notifyDarwin: %v", err)
+	}
+	c := fr.last()
+	if c.Name != "osascript" {
+		t.Fatalf("command = %q, want osascript", c.Name)
+	}
+	if len(c.Args) < 2 || !strings.Contains(c.Args[1], `\"rm -rf /\"`) {
+		t.Errorf("script = %v, want escaped quotes", c.Args)
+	}
 }
 
 func TestEscapeAppleScriptString_C1Fix(t *testing.T) {
@@ -96,7 +135,7 @@ func TestResolveIcon_PriorityOrder(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	n := New(defaultIcon)
+	n, _ := newCapturing(defaultIcon)
 
 	// 1. Per-notification icon wins.
 	if got := n.resolveIcon(notifIcon); got != notifIcon {
@@ -114,7 +153,7 @@ func TestResolveIcon_PriorityOrder(t *testing.T) {
 
 func TestResolveIcon_EmbeddedFallback(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
-	n := New("/nonexistent/icon.png")
+	n, _ := newCapturing("/nonexistent/icon.png")
 	got := n.resolveIcon("")
 	if !strings.HasSuffix(got, "rampart-shield-64.png") {
 		t.Fatalf("expected embedded default icon path, got %q", got)
@@ -134,7 +173,7 @@ func TestResolveIcon_EmbeddedFallback(t *testing.T) {
 func TestEnsureDefaultIcon_IdempotentAndFailure(t *testing.T) {
 	cache := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cache)
-	n := New("")
+	n, _ := newCapturing("")
 	first := n.ensureDefaultIcon()
 	if first == "" {
 		t.Fatal("first call must write and return the icon path")
@@ -150,13 +189,13 @@ func TestEnsureDefaultIcon_IdempotentAndFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("XDG_CACHE_HOME", blocker)
-	if got := New("").ensureDefaultIcon(); got != "" {
+	if got := newWithRunner("", realCommandRunner).ensureDefaultIcon(); got != "" {
 		t.Fatalf("MkdirAll failure must yield empty icon path, got %q", got)
 	}
 }
 
 func TestSendDetectionAndBlockedAndStartup(t *testing.T) {
-	n := New("")
+	n, _ := newCapturing("")
 	n.Disable() // no-op success on all hosts
 	if err := n.SendDetection("api.openai.com", 3, []string{"jailbreak", "injection"}); err != nil {
 		t.Fatalf("SendDetection: %v", err)

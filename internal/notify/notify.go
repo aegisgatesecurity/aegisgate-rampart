@@ -26,6 +26,11 @@ import (
 	beeep "github.com/gen2brain/beeep"
 )
 
+// beeepNotify is the Win32-toast / fallback notification entry point.
+// Package-level seam so tests can capture the call instead of reaching a
+// real OS notification surface (D-Bus, toast).
+var beeepNotify = beeep.Notify
+
 //go:embed rampart-shield-64.png
 var defaultIconData []byte
 
@@ -37,20 +42,60 @@ type Notification struct {
 	Actions []string // Actions for Linux notify-send (optional)
 }
 
-// Notifier sends desktop notifications.
-type Notifier struct {
+// Notifier is the desktop-notification seam. Production callers use the
+// notify-send / osascript / beeep implementation returned by New; tests
+// substitute a fake and assert on the calls it receives — NO test may
+// reach a real OS notification surface (D-Bus, toast, AppleScript).
+type Notifier interface {
+	// Send delivers a desktop notification.
+	Send(notif Notification) error
+	// SendDetection sends a notification for a detection event.
+	SendDetection(host string, totalDetections int, categories []string) error
+	// SendBlocked sends a notification for a blocked request.
+	SendBlocked(host string, reason string) error
+	// SendStartup sends a notification that Rampart has started.
+	SendStartup(port int, targets int) error
+	// Enable enables notifications.
+	Enable()
+	// Disable disables notifications.
+	Disable()
+	// IsEnabled returns whether notifications are enabled.
+	IsEnabled() bool
+}
+
+// commandRunner executes an OS notification command (notify-send,
+// osascript). It is a per-notifier seam so tests can capture invocations
+// without spawning real desktop notifications.
+type commandRunner func(name string, args ...string) error
+
+// realCommandRunner runs a real OS command — the production path.
+func realCommandRunner(name string, args ...string) error {
+	return exec.Command(name, args...).Run()
+}
+
+// desktopNotifier is the real cross-platform implementation behind the
+// Notifier seam.
+type desktopNotifier struct {
 	enabled  bool
 	icon     string // Explicitly provided icon path (highest priority)
 	iconPath string // Resolved icon file path (written from embedded data)
+	run      commandRunner
 }
 
 // New creates a new desktop notifier.
 // iconPath is the path to the tray icon for notifications.
 // If iconPath is empty, the embedded default icon is used.
-func New(iconPath string) *Notifier {
-	n := &Notifier{
+func New(iconPath string) Notifier {
+	return newWithRunner(iconPath, realCommandRunner)
+}
+
+// newWithRunner builds a notifier with an injected command runner.
+// Test seam: pass a capturing fake; production passes realCommandRunner.
+func newWithRunner(iconPath string, run commandRunner) *desktopNotifier {
+	n := &desktopNotifier{
 		enabled: true,
 		icon:    iconPath,
+		run:     run,
 	}
 	// Resolve icon: if no path provided, use embedded default
 	if iconPath == "" {
@@ -63,7 +108,7 @@ func New(iconPath string) *Notifier {
 
 // ensureDefaultIcon writes the embedded icon to a user-specific cache dir and returns its path.
 // MEDIUM-11 FIX: use user cache dir instead of shared /tmp, and O_EXCL to prevent symlink attacks.
-func (n *Notifier) ensureDefaultIcon() string {
+func (n *desktopNotifier) ensureDefaultIcon() string {
 	// Use user-specific cache directory instead of shared /tmp
 	cacheDir, err := os.UserCacheDir()
 	if err != nil {
@@ -96,7 +141,7 @@ func (n *Notifier) ensureDefaultIcon() string {
 // 2. Notifier default icon (if the file exists on disk)
 // 3. Embedded default icon (written to disk)
 // 4. Empty string (no icon — let the OS decide)
-func (n *Notifier) resolveIcon(notifIcon string) string {
+func (n *desktopNotifier) resolveIcon(notifIcon string) string {
 	// Prefer per-notification icon if it resolves to a real file
 	if notifIcon != "" {
 		if abs, err := filepath.Abs(notifIcon); err == nil {
@@ -118,7 +163,7 @@ func (n *Notifier) resolveIcon(notifIcon string) string {
 }
 
 // Send delivers a desktop notification.
-func (n *Notifier) Send(notif Notification) error {
+func (n *desktopNotifier) Send(notif Notification) error {
 	if !n.enabled {
 		return nil
 	}
@@ -130,7 +175,7 @@ func (n *Notifier) Send(notif Notification) error {
 
 // sendForOS delivers a notification for an explicit platform so every
 // platform branch is unit-testable on any host.
-func (n *Notifier) sendForOS(goos string, notif Notification, icon string) error {
+func (n *desktopNotifier) sendForOS(goos string, notif Notification, icon string) error {
 	switch goos {
 	case "linux":
 		return n.notifyLinux(notif, icon)
@@ -140,12 +185,12 @@ func (n *Notifier) sendForOS(goos string, notif Notification, icon string) error
 		return n.notifyWindows(notif, icon)
 	default:
 		// Fallback: try beeep
-		return beeep.Notify(notif.Title, notif.Body, icon)
+		return beeepNotify(notif.Title, notif.Body, icon)
 	}
 }
 
 // SendDetection sends a notification for a detection event.
-func (n *Notifier) SendDetection(host string, totalDetections int, categories []string) error {
+func (n *desktopNotifier) SendDetection(host string, totalDetections int, categories []string) error {
 	title := "⚠️ AegisGate Rampart"
 	body := fmt.Sprintf("%d threat(s) detected on %s", totalDetections, host)
 	if len(categories) > 0 {
@@ -158,7 +203,7 @@ func (n *Notifier) SendDetection(host string, totalDetections int, categories []
 }
 
 // SendBlocked sends a notification for a blocked request.
-func (n *Notifier) SendBlocked(host string, reason string) error {
+func (n *desktopNotifier) SendBlocked(host string, reason string) error {
 	return n.Send(Notification{
 		Title: "🚫 AegisGate Rampart — Request Blocked",
 		Body:  fmt.Sprintf("Request to %s blocked: %s", host, reason),
@@ -166,7 +211,7 @@ func (n *Notifier) SendBlocked(host string, reason string) error {
 }
 
 // SendStartup sends a notification that Rampart has started.
-func (n *Notifier) SendStartup(port int, targets int) error {
+func (n *desktopNotifier) SendStartup(port int, targets int) error {
 	return n.Send(Notification{
 		Title: "🛡️ AegisGate Rampart — Active",
 		Body:  fmt.Sprintf("Monitoring %d AI API endpoints on port %d", targets, port),
@@ -174,16 +219,16 @@ func (n *Notifier) SendStartup(port int, targets int) error {
 }
 
 // Enable enables notifications.
-func (n *Notifier) Enable() { n.enabled = true }
+func (n *desktopNotifier) Enable() { n.enabled = true }
 
 // Disable disables notifications.
-func (n *Notifier) Disable() { n.enabled = false }
+func (n *desktopNotifier) Disable() { n.enabled = false }
 
 // IsEnabled returns whether notifications are enabled.
-func (n *Notifier) IsEnabled() bool { return n.enabled }
+func (n *desktopNotifier) IsEnabled() bool { return n.enabled }
 
 // notifyLinux uses notify-send (libnotify) for Linux desktop notifications.
-func (n *Notifier) notifyLinux(notif Notification, icon string) error {
+func (n *desktopNotifier) notifyLinux(notif Notification, icon string) error {
 	args := []string{}
 
 	if icon != "" {
@@ -192,8 +237,7 @@ func (n *Notifier) notifyLinux(notif Notification, icon string) error {
 
 	args = append(args, notif.Title, notif.Body)
 
-	cmd := exec.Command("notify-send", args...)
-	return cmd.Run()
+	return n.run("notify-send", args...)
 }
 
 // escapeAppleScriptString neutralizes backslashes FIRST, then double quotes.
@@ -206,16 +250,15 @@ func escapeAppleScriptString(s string) string {
 }
 
 // notifyDarwin uses osascript for macOS desktop notifications.
-func (n *Notifier) notifyDarwin(notif Notification) error {
+func (n *desktopNotifier) notifyDarwin(notif Notification) error {
 	body := escapeAppleScriptString(notif.Body)
 	title := escapeAppleScriptString(notif.Title)
 
 	script := fmt.Sprintf(`display notification "%s" with title "%s"`, body, title)
-	cmd := exec.Command("osascript", "-e", script)
-	return cmd.Run()
+	return n.run("osascript", "-e", script)
 }
 
 // notifyWindows uses beeep for Windows toast notifications.
-func (n *Notifier) notifyWindows(notif Notification, icon string) error {
-	return beeep.Notify(notif.Title, notif.Body, icon)
+func (n *desktopNotifier) notifyWindows(notif Notification, icon string) error {
+	return beeepNotify(notif.Title, notif.Body, icon)
 }

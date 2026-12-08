@@ -175,14 +175,14 @@ func TestSendStartupMessageContent(t *testing.T) {
 }
 
 func TestNotifierIconField(t *testing.T) {
-	n := New("/custom/icon.png")
+	n, _ := newCapturing("/custom/icon.png")
 	if n.icon != "/custom/icon.png" {
 		t.Errorf("icon = %q, want /custom/icon.png", n.icon)
 	}
 }
 
 func TestNotifierEmptyIcon(t *testing.T) {
-	n := New("")
+	n, _ := newCapturing("")
 	if n.icon != "" {
 		t.Errorf("icon = %q, want empty string", n.icon)
 	}

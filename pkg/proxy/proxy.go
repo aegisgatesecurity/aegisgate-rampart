@@ -61,6 +61,11 @@ const (
 	ModeBlock   = config.ModeBlock
 )
 
+// newNotifier constructs the desktop notifier. Package-level seam: tests
+// substitute a fake so no test ever reaches a real OS notification surface
+// (D-Bus, toast, AppleScript).
+var newNotifier = notify.New
+
 // Proxy is the local HTTPS interception proxy.
 type Proxy struct {
 	cfg         *config.Config
@@ -91,7 +96,7 @@ type Proxy struct {
 	forwarder *platformforward.Forwarder
 
 	// Desktop notifications (daemon mode)
-	notifier *notify.Notifier
+	notifier notify.Notifier
 
 	// pprof debug server
 	pprofServer *http.Server
@@ -298,7 +303,7 @@ func New(cfg *config.Config) (*Proxy, error) {
 
 	// Initialize desktop notifier (used in daemon mode)
 	if cfg.DaemonMode {
-		p.notifier = notify.New("")
+		p.notifier = newNotifier("")
 		log.Printf("rampart: desktop notifications enabled (daemon mode)")
 	}
 

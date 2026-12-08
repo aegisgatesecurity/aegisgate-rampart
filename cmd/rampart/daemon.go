@@ -29,10 +29,14 @@ import (
 type Daemon struct {
 	cfg     *config.Config
 	proxy   *proxy.Proxy
-	notify  *notify.Notifier
+	notify  notify.Notifier
 	tray    *tray.Tray
 	pidFile string
 }
+
+// newNotifier constructs the desktop notifier. Package-level seam: tests
+// substitute a fake so no test ever reaches a real OS notification surface.
+var newNotifier = notify.New
 
 // NewDaemon creates a new daemon instance.
 func NewDaemon(cfg *config.Config) *Daemon {
@@ -40,7 +44,7 @@ func NewDaemon(cfg *config.Config) *Daemon {
 	return &Daemon{
 		cfg:     cfg,
 		pidFile: filepath.Join(pidDir, "rampart.pid"),
-		notify:  notify.New(""),
+		notify:  newNotifier(""),
 		tray:    tray.New(tray.Config{Port: cfg.ProxyPort, Targets: len(cfg.Targets)}),
 	}
 }

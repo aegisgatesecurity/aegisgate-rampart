@@ -30,6 +30,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/auditlog"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/detector"
@@ -848,14 +849,23 @@ func TestNew_AuditAndMetricsBranches(t *testing.T) {
 }
 
 func TestNew_AuditLogInitFailureIsNonFatal(t *testing.T) {
-	// Redirect HOME to a regular file so the audit log's data directory
-	// cannot be created; New must continue with audit logging disabled.
-	blocker := filepath.Join(t.TempDir(), "home-file")
-	if err := os.WriteFile(blocker, []byte("x"), 0o644); err != nil {
+	// The audit log must fail to OPEN while the cert machinery still
+	// initializes. Blocking HOME with a file (the old mechanism) also
+	// breaks cert init on darwin — there ConfigDir and DataDir both derive
+	// from $HOME/Library/Application Support. Instead, place a DIRECTORY
+	// at the exact audit log path (open-for-write always fails on one:
+	// EISDIR on Unix, access-denied CreateFile on Windows).
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), "cfg"))
+	t.Setenv("AppData", filepath.Join(t.TempDir(), "appdata")) // Windows config root
+	logPath := auditlog.GetLogPath()
+	if err := os.MkdirAll(filepath.Dir(logPath), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("HOME", blocker)
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(t.TempDir(), "cfg"))
+	if err := os.Mkdir(logPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
 	cfg := config.DefaultConfig()
 	cfg.Targets = nil
 	p, err := New(cfg)

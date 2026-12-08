@@ -8,6 +8,7 @@ package integrity
 import (
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -242,12 +243,22 @@ func TestDetectChanges_StatAndHashErrors(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DetectChanges: %v", err)
 	}
-	if report.Summary.Errors != 2 {
+	// Real platform behavior: on Windows the file-ancestor path fails stat
+	// with ERROR_FILE_NOT_FOUND (classified Missing), while the
+	// directory-as-config read fails with access denied (Error). On Unix
+	// both are ChangeError (EISDIR read, ENOTDIR stat).
+	if runtime.GOOS == "windows" {
+		if report.Summary.Errors != 1 || report.Summary.Missing != 1 {
+			t.Fatalf("windows: expected 1 error + 1 missing, got %+v", report.Summary)
+		}
+	} else if report.Summary.Errors != 2 {
 		t.Fatalf("expected 2 error entries (unreadable + blocked), got %+v", report.Summary)
 	}
-	for _, c := range report.Configs {
-		if c.Status != ChangeError || c.Error == nil {
-			t.Fatalf("expected ChangeError entries, got %+v", c)
+	if runtime.GOOS != "windows" {
+		for _, c := range report.Configs {
+			if c.Status != ChangeError || c.Error == nil {
+				t.Fatalf("expected ChangeError entries, got %+v", c)
+			}
 		}
 	}
 }

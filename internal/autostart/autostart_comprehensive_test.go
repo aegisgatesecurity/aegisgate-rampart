@@ -39,6 +39,14 @@ func TestNewWithCustomPath(t *testing.T) {
 }
 
 func TestCompIsEnabledNotConfigured(t *testing.T) {
+	// The test must hold regardless of real system state: on Windows
+	// IsEnabled reads the actual HKCU Run key, and an earlier suite
+	// invocation whose Disable() failed silently could leave the entry
+	// behind (deferred cleanup swallows errors). Set the precondition
+	// deterministically instead of trusting the environment.
+	if runtime.GOOS == "windows" {
+		ensureWindowsRunEntryCleared(t)
+	}
 	mgr := New("/nonexistent/bin/rampart")
 	if mgr.IsEnabled() {
 		t.Error("IsEnabled should return false when not configured")

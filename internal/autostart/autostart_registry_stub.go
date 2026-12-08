@@ -17,3 +17,8 @@ func disableWindowsRegistry() error {
 func isEnabledWindowsRegistry() bool {
 	return false
 }
+
+// ensureWindowsRunEntryCleared is a no-op on non-Windows platforms.
+func ensureWindowsRunEntryCleared(t interface{ Helper() }) {
+	_ = t
+}

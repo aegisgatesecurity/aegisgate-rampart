@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"golang.org/x/sys/windows/registry"
 )
 
 func TestWindows_EnableCreatesRegFile(t *testing.T) {
@@ -62,4 +64,17 @@ func TestWindows_IsEnabledNotConfigured(t *testing.T) {
 	if mgr.IsEnabled() {
 		t.Error("Should not be enabled when reg file doesn't exist")
 	}
+}
+
+// ensureWindowsRunEntryCleared removes the Rampart Run-key entry so
+// not-configured assertions test the code, not leftover environment
+// state from a prior suite invocation whose Disable failed silently.
+func ensureWindowsRunEntryCleared(t *testing.T) {
+	t.Helper()
+	k, err := registry.OpenKey(registry.CURRENT_USER, `Software\Microsoft\Windows\CurrentVersion\Run`, registry.SET_VALUE)
+	if err != nil {
+		return // no Run key to clear — precondition already holds
+	}
+	defer k.Close()
+	_ = k.DeleteValue("AegisGateRampart") // best-effort; not-exist is fine
 }

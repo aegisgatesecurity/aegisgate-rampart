@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 )
 
@@ -181,8 +182,23 @@ func TestSend_WithPerNotificationIcon(t *testing.T) {
 	}
 	for i, a := range c.Args {
 		if a == "-i" && i+1 < len(c.Args) && c.Args[i+1] == iconFile {
-			return // icon passed through — pass
+			if runtime.GOOS == "darwin" {
+				t.Errorf("per-notification icon passed on darwin — AppleScript display notification does not support custom icons; the implementation must omit it: %v", c.Args)
+			}
+			return // icon passed through (expected on linux/notify-send)
 		}
+	}
+	if runtime.GOOS == "darwin" {
+		// Correct product behavior: osascript's `display notification` has no
+		// per-notification icon support — the darwin path must omit the icon.
+		// Assert the notification itself composed correctly instead.
+		for _, a := range c.Args {
+			if strings.Contains(a, "Testing icon resolution") {
+				return // notification body present, icon correctly absent — pass
+			}
+		}
+		t.Errorf("darwin notification body missing from AppleScript: %v", c.Args)
+		return
 	}
 	t.Errorf("per-notification icon %q not passed: %v", iconFile, c.Args)
 }

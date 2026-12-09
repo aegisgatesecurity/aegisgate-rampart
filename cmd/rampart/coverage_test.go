@@ -9,11 +9,27 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/certinit"
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
 )
 
+// ensureTestCAs generates the CA certificates at the platform default
+// config directory so handleTrust/handleStatus have deterministic state on
+// any machine (CI runners are fresh; the developer box has stale state).
+// Idempotent: existing valid certs are reused.
+func ensureTestCAs(t *testing.T) {
+	t.Helper()
+	cfg := certinit.DefaultConfig()
+	cfg.CertDir = platform.ConfigDir()
+	if _, err := certinit.EnsureCerts(cfg); err != nil {
+		t.Fatalf("ensureTestCAs: %v", err)
+	}
+}
+
 // TestHandleTrust_WithOutput tests handleTrust output format.
 func TestHandleTrust_WithOutput(t *testing.T) {
+	ensureTestCAs(t)
 	old := os.Stdout
 	r, w, _ := os.Pipe()
 	os.Stdout = w
@@ -100,6 +116,7 @@ func TestHandleAutoStart_DisableOutput(t *testing.T) {
 
 // TestHandleStatus_DetailedOutput tests handleStatus output content.
 func TestHandleStatus_DetailedOutput(t *testing.T) {
+	ensureTestCAs(t)
 	old := os.Stdout
 	r, w, _ := os.Pipe()
 	os.Stdout = w

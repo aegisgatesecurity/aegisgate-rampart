@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -144,14 +145,33 @@ func TestGetConfigPath(t *testing.T) {
 		t.Error("Config path should not be empty")
 	}
 
-	// Should be in user's home directory or current directory
-	homeDir, _ := os.UserHomeDir()
-	expectedPath := filepath.Join(homeDir, ".config", "aegisgate-rampart", "aegisgate-platform.json")
+	// The gate's config path is resolved once at package init via
+	// platform.ConfigDir() (os.UserConfigDir semantics), whose seams are
+	// GOOS-specific (verified against the Go 1.27 stdlib): linux honors an
+	// absolute $XDG_CONFIG_HOME else $HOME/.config, macOS derives
+	// $HOME/Library/Application Support, Windows resolves %AppData%.
+	// Compute the platform's REAL expected path the same way the resolver
+	// did at init (env is unchanged at this point: t.Setenv restores).
+	var expectedPath string
+	switch runtime.GOOS {
+	case "darwin":
+		homeDir, _ := os.UserHomeDir()
+		expectedPath = filepath.Join(homeDir, "Library", "Application Support", "aegisgate-rampart", "aegisgate-platform.json")
+	case "windows":
+		expectedPath = filepath.Join(os.Getenv("AppData"), "AegisGate Rampart", "aegisgate-platform.json")
+	default: // linux and other unix
+		if xdg := os.Getenv("XDG_CONFIG_HOME"); xdg != "" && filepath.IsAbs(xdg) {
+			expectedPath = filepath.Join(xdg, "aegisgate-rampart", "aegisgate-platform.json")
+		} else {
+			homeDir, _ := os.UserHomeDir()
+			expectedPath = filepath.Join(homeDir, ".config", "aegisgate-rampart", "aegisgate-platform.json")
+		}
+	}
 
 	if configPath != expectedPath {
 		// Fallback to current directory if home dir not available
-		if configPath != "./aegisgate-platform.json" {
-			t.Errorf("Expected config path %q or fallback, got %q", expectedPath, configPath)
+		if configPath != "./aegisgate-platform.json" && configPath != "aegisgate-platform.json" {
+			t.Errorf("Expected config path %q or fallback, got %q (GOOS=%s)", expectedPath, configPath, runtime.GOOS)
 		}
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -83,20 +84,41 @@ func TestDisconnect_ConfigPathNotRemovable(t *testing.T) {
 
 func TestGetConfigPath_XDGSeam(t *testing.T) {
 	// P7 isolation: getConfigPath must route through platform.ConfigDir()
-	// (os.UserConfigDir semantics), so XDG_CONFIG_HOME redirects it away
-	// from the REAL ~/.config tree — the flake-class fix.
+	// (os.UserConfigDir semantics), so the config seams redirect it away
+	// from the REAL user config tree — the flake-class fix. The seams are
+	// GOOS-specific (verified against the Go 1.27 stdlib): linux reads an
+	// absolute $XDG_CONFIG_HOME, macOS derives $HOME/Library/Application
+	// Support (XDG ignored by design), Windows reads %AppData%. Redirect
+	// EVERY seam and assert each platform's REAL resolution.
 	root := t.TempDir()
-	t.Setenv("XDG_CONFIG_HOME", filepath.Join(root, "xdg"))
-	t.Setenv("HOME", root)
-	want := filepath.Join(root, "xdg", "aegisgate-rampart", "aegisgate-platform.json")
+	xdg := filepath.Join(root, "xdg")
+	home := filepath.Join(root, "home")
+	appData := filepath.Join(root, "appdata")
+	t.Setenv("XDG_CONFIG_HOME", xdg)
+	t.Setenv("HOME", home)
+	t.Setenv("AppData", appData)
+	t.Setenv("LOCALAPPDATA", filepath.Join(root, "localappdata"))
+
+	var want string
+	switch runtime.GOOS {
+	case "darwin":
+		want = filepath.Join(home, "Library", "Application Support", "aegisgate-rampart", "aegisgate-platform.json")
+	case "windows":
+		want = filepath.Join(appData, "AegisGate Rampart", "aegisgate-platform.json")
+	default: // linux
+		want = filepath.Join(xdg, "aegisgate-rampart", "aegisgate-platform.json")
+	}
 	if got := getConfigPath(); got != want {
-		t.Fatalf("expected %q, got %q", want, got)
+		t.Fatalf("expected %q, got %q (GOOS=%s)", want, got, runtime.GOOS)
 	}
 	// And the default path stays inside the user config dir (never CWD),
-	// even when home is unavailable (UserConfigDir + UserHomeDir both fail).
+	// even when home is unavailable (UserConfigDir + UserHomeDir + the
+	// Windows AppData/LOCALAPPDATA fallbacks all fail).
 	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", "")
 	t.Setenv("USERPROFILE", "")
+	t.Setenv("AppData", "")
+	t.Setenv("LOCALAPPDATA", "")
 	if got := getConfigPath(); filepath.IsAbs(got) {
 		t.Fatalf("expected non-absolute fallback when home is unavailable, got %q", got)
 	}

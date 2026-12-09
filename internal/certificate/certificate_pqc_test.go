@@ -326,18 +326,6 @@ func TestLoadMLDSACAFromFiles_MissingFilesRejected(t *testing.T) {
 	}
 }
 
-// caCertificateKeyBytes extracts the PEM key bytes of the manager's last
-// generated classical CA (test helper — reaches into KeyBytes of the
-// generated CA object).
-func (m *Manager) caCertificateKeyBytes(t *testing.T) []byte {
-	t.Helper()
-	c, err := m.GetCACertificate()
-	if err != nil {
-		t.Fatalf("GetCACertificate: %v", err)
-	}
-	return c.KeyBytes
-}
-
 // --- ML-DSA CA generation round-trip ---
 
 func TestMLDSACA_SaveLoadRoundTrip(t *testing.T) {

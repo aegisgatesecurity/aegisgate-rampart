@@ -28,7 +28,9 @@ func wantDefaultAuditLogPath(xdg, home, appData string) string {
 	case "darwin":
 		cfgRoot = filepath.Join(home, "Library", "Application Support")
 	case "windows":
-		cfgRoot = appData
+		// platform.ConfigDir uses "AegisGate Rampart" (title case) on Windows
+		// — see internal/platform/paths_windows.go.
+		return filepath.Join(appData, "AegisGate Rampart", "audit.log")
 	default: // linux and other unix
 		if filepath.IsAbs(xdg) {
 			cfgRoot = xdg

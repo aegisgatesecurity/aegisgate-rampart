@@ -15,6 +15,15 @@ const (
 	ModeBlock   = "block"   // Actively block requests that match criteria
 )
 
+// Minimum TLS versions for the MITM legs (client-facing and upstream).
+// Default is TLS 1.3 (post-quantum hybrid X25519MLKEM768 is negotiated by
+// default on Go 1.24+ for TLS 1.3). "1.2" is a legacy-client escape hatch:
+// it re-enables the classical ECDHE fallback path on BOTH MITM legs.
+const (
+	TLSMinVersion13 = "1.3"
+	TLSMinVersion12 = "1.2" // escape hatch for older local AI coding tools
+)
+
 // BlockSeverityThreshold defines which severity levels trigger blocking.
 const (
 	SeverityLow      = "low"
@@ -42,6 +51,7 @@ type Config struct {
 	AuditKeyPassphrase string         `json:"audit_key_passphrase"` // passphrase for audit log encryption at rest (empty = unencrypted)
 	AnonymizedMetrics  bool           `json:"anonymized_metrics"`   // enable privacy-preserving telemetry (opt-in)
 	MetricsEndpoint    string         `json:"metrics_endpoint"`     // custom endpoint for anonymized metrics
+	TLSMinVersion      string         `json:"tls_min_version"`      // minimum TLS version for both MITM legs: "1.3" (default) or "1.2" (legacy-client escape hatch)
 }
 
 // BlockConfig defines what gets blocked and how.
@@ -110,12 +120,13 @@ type PrivacyConfig struct {
 // DefaultConfig returns the production default configuration.
 func DefaultConfig() *Config {
 	return &Config{
-		ProxyPort:   8080,
-		DaemonMode:  false,
-		Verbose:     false,
-		PlatformURL: "",
-		Mode:        ModeMonitor,
-		Targets:     DefaultTargets(),
+		ProxyPort:     8080,
+		TLSMinVersion: TLSMinVersion13,
+		DaemonMode:    false,
+		Verbose:       false,
+		PlatformURL:   "",
+		Mode:          ModeMonitor,
+		Targets:       DefaultTargets(),
 		Models: ModelConfig{
 			Path:      "/opt/aegisgate-rampart/models/threat_cnn_bilstm.onnx",
 			Threshold: 0.5, // v13 calibrated threshold (matches Platform proxy default)

@@ -238,19 +238,11 @@ func New(cfg *config.Config) (*Proxy, error) {
 		log.Printf("rampart: loaded CA from %s for MITM certificate signing", result.CACertPath)
 	}
 
-	// HIGH-7/MEDIUM-6: create a shared transport with explicit TLS config
+	// HIGH-7/MEDIUM-6 + PQC Phase B: create a shared transport with explicit
+	// TLS config. Default min TLS 1.3 (hybrid X25519MLKEM768 by default);
+	// tls_min_version: "1.2" is the legacy escape hatch (see tlspolicy.go).
 	p.sharedTransport = &http.Transport{
-		TLSClientConfig: &tls.Config{
-			MinVersion: tls.VersionTLS12,
-			CipherSuites: []uint16{
-				tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
-				tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
-				tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
-				tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-				tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-				tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
-			},
-		},
+		TLSClientConfig:     upstreamClientTLSConfig(cfg.TLSMinVersion),
 		MaxIdleConns:        100,
 		IdleConnTimeout:     90 * time.Second,
 		TLSHandshakeTimeout: 10 * time.Second,
@@ -874,19 +866,10 @@ func (p *Proxy) interceptHTTPS(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Wrap the hijacked connection with TLS (we act as TLS server to the client)
-	tlsConfig := &tls.Config{
-		Certificates: []tls.Certificate{tlsCert},
-		MinVersion:   tls.VersionTLS12,
-		// HIGH-5 FIX: restrict to AEAD cipher suites only
-		CipherSuites: []uint16{
-			tls.TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,
-			tls.TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,
-			tls.TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256,
-			tls.TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,
-			tls.TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,
-			tls.TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256,
-		},
-	}
+	// PQC Phase B: default min TLS 1.3 (hybrid X25519MLKEM768); the classical
+	// AEAD allow-list now applies only on the tls_min_version: "1.2" escape
+	// hatch (see tlspolicy.go).
+	tlsConfig := mitmServerTLSConfig(p.cfg.TLSMinVersion, tlsCert)
 
 	tlsConn := tls.Server(hijackedConn, tlsConfig)
 	if err := tlsConn.Handshake(); err != nil {

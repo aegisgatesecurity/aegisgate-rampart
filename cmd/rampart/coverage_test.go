@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/catrust"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/certinit"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
@@ -27,9 +28,32 @@ func ensureTestCAs(t *testing.T) {
 	}
 }
 
+// stubTrustSeams replaces the trust check/install seams so the test never
+// invokes a real OS trust-store command (which can block on CI runners).
+func stubTrustSeams(t *testing.T) {
+	t.Helper()
+	origCheck, origSetup := catrustCheckAll, catrustSetupAll
+	catrustCheckAll = func(paths []string) ([]catrust.Status, bool) {
+		st := make([]catrust.Status, 0, len(paths))
+		for _, p := range paths {
+			st = append(st, catrust.Status{CertPath: p, Platform: "linux", Trusted: true, Message: "stubbed: trusted"})
+		}
+		return st, true
+	}
+	catrustSetupAll = func(paths []string) ([]catrust.SetupResult, bool) {
+		rs := make([]catrust.SetupResult, 0, len(paths))
+		for _, p := range paths {
+			rs = append(rs, catrust.SetupResult{Success: true, Message: "stubbed: installed " + p})
+		}
+		return rs, true
+	}
+	t.Cleanup(func() { catrustCheckAll, catrustSetupAll = origCheck, origSetup })
+}
+
 // TestHandleTrust_WithOutput tests handleTrust output format.
 func TestHandleTrust_WithOutput(t *testing.T) {
 	ensureTestCAs(t)
+	stubTrustSeams(t)
 	old := os.Stdout
 	r, w, _ := os.Pipe()
 	os.Stdout = w
@@ -117,6 +141,7 @@ func TestHandleAutoStart_DisableOutput(t *testing.T) {
 // TestHandleStatus_DetailedOutput tests handleStatus output content.
 func TestHandleStatus_DetailedOutput(t *testing.T) {
 	ensureTestCAs(t)
+	stubTrustSeams(t)
 	old := os.Stdout
 	r, w, _ := os.Pipe()
 	os.Stdout = w

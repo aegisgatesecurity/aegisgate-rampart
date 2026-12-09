@@ -323,6 +323,15 @@ func getConfigDir() string {
 // handleTrust handles the --trust flag: install CA cert into system trust store.
 // PQC Phase 4: installs every existing Rampart CA (classical + ML-DSA-65) so
 // both capable and legacy clients can verify MITM leafs.
+// Trust-operation seams: unit tests stub these to avoid touching the real
+// OS trust store (on CI runners, certutil/trust-store commands can block
+// indefinitely — the Windows leg hung for its full 10m timeout through the
+// real path). Production always uses the catrust functions.
+var (
+	catrustCheckAll = catrust.CheckTrustAll
+	catrustSetupAll = catrust.SetupTrustAll
+)
+
 func handleTrust() {
 	paths := catrust.ExistingCACertPaths()
 	if len(paths) == 0 {
@@ -330,7 +339,7 @@ func handleTrust() {
 		return
 	}
 
-	statuses, allTrusted := catrust.CheckTrustAll(paths)
+	statuses, allTrusted := catrustCheckAll(paths)
 	for _, status := range statuses {
 		fmt.Printf("CA Certificate: %s\n", status.CertPath)
 		fmt.Printf("Platform: %s\n", status.Platform)
@@ -343,7 +352,7 @@ func handleTrust() {
 		return
 	}
 
-	results, _ := catrust.SetupTrustAll(paths)
+	results, _ := catrustSetupAll(paths)
 	for _, result := range results {
 		if result.Success {
 			fmt.Printf("✅ %s\n", result.Message)
@@ -390,7 +399,7 @@ func runAutoStart(enable bool) error {
 // handleStatus handles the --status flag: show proxy status and trust status.
 func handleStatus() {
 	paths := catrust.ExistingCACertPaths()
-	statuses, allTrusted := catrust.CheckTrustAll(paths)
+	statuses, allTrusted := catrustCheckAll(paths)
 
 	fmt.Printf("AegisGate Rampart Status\n")
 	fmt.Printf("========================\n")

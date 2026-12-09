@@ -27,7 +27,11 @@ func TestWindows_EnableCreatesRegFile(t *testing.T) {
 	if err != nil {
 		t.Skipf("Enable() failed: %v", err)
 	}
-	defer func() { _ = mgr.Disable() }()
+	defer func() {
+		if err := mgr.Disable(); err != nil {
+			t.Errorf("cleanup Disable() failed: %v", err)
+		}
+	}()
 
 	if !mgr.IsEnabled() {
 		t.Error("Should be enabled after Enable()")
@@ -51,7 +55,7 @@ func TestWindows_DisableRemovesRegFile(t *testing.T) {
 	}
 
 	if err := mgr.Disable(); err != nil {
-		t.Logf("Disable() error: %v", err)
+		t.Fatalf("Disable() failed: %v", err)
 	}
 
 	if mgr.IsEnabled() {

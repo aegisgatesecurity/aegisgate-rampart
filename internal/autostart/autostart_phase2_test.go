@@ -48,8 +48,10 @@ func TestLinux_EnableCreatesUnitFile(t *testing.T) {
 		t.Logf("Enable() returned error (may be expected in test env): %v", err)
 	}
 
-	// Clean up if it succeeded
-	_ = mgr.Disable()
+	// Clean up if it succeeded — assert loudly, don't swallow
+	if err := mgr.Disable(); err != nil {
+		t.Errorf("cleanup Disable() failed: %v", err)
+	}
 }
 
 func TestLinux_DisableNotEnabled(t *testing.T) {
@@ -58,9 +60,13 @@ func TestLinux_DisableNotEnabled(t *testing.T) {
 	}
 
 	mgr := New("/nonexistent/bin/rampart")
-	err := mgr.Disable()
-	// Should not error when nothing to remove
-	_ = err
+	// Disable must succeed even when nothing is enabled (no-op removal).
+	if err := mgr.Disable(); err != nil {
+		t.Fatalf("Disable() when not enabled must not error, got: %v", err)
+	}
+	if mgr.IsEnabled() {
+		t.Error("IsEnabled should be false after Disable()")
+	}
 }
 
 func TestLinux_UnitFileContent(t *testing.T) {
@@ -79,7 +85,11 @@ func TestLinux_UnitFileContent(t *testing.T) {
 	if err != nil {
 		t.Skipf("Enable() failed: %v", err)
 	}
-	defer func() { _ = mgr.Disable() }()
+	defer func() {
+		if err := mgr.Disable(); err != nil {
+			t.Errorf("cleanup Disable() failed: %v", err)
+		}
+	}()
 
 	unitPath := mgr.unitPath()
 	data, err := os.ReadFile(unitPath)
@@ -137,7 +147,7 @@ func TestLinux_EnableDisable(t *testing.T) {
 
 	// Disable
 	if err := mgr.Disable(); err != nil {
-		t.Logf("Disable() error: %v", err)
+		t.Fatalf("Disable() failed: %v", err)
 	}
 
 	// Check disabled

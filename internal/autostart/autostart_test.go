@@ -43,7 +43,10 @@ func TestEnableDisableLinux(t *testing.T) {
 
 	// Disable should remove it
 	if err := mgr.Disable(); err != nil {
-		t.Logf("Disable may fail in test env: %v", err)
+		t.Fatalf("Disable() failed: %v", err)
+	}
+	if mgr.IsEnabled() {
+		t.Error("IsEnabled should return false after Disable()")
 	}
 }
 
@@ -56,9 +59,13 @@ func TestEnableNonExistentBinary(t *testing.T) {
 
 func TestDisableWhenNotEnabled(t *testing.T) {
 	mgr := New("/usr/local/bin/rampart")
-	err := mgr.Disable()
-	// Should not error when nothing to remove
-	_ = err
+	// Disable must succeed even when nothing is enabled (no-op removal).
+	if err := mgr.Disable(); err != nil {
+		t.Fatalf("Disable() when not enabled must not error, got: %v", err)
+	}
+	if mgr.IsEnabled() {
+		t.Error("IsEnabled should be false after Disable()")
+	}
 }
 
 func TestWindowsRegFileContent(t *testing.T) {

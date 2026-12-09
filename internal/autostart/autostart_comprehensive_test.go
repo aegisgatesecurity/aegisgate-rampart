@@ -135,9 +135,13 @@ func TestCompEnableNonExistentBinary(t *testing.T) {
 
 func TestCompDisableWhenNotEnabled(t *testing.T) {
 	mgr := New("/usr/local/bin/rampart")
-	err := mgr.Disable()
-	// Should not error when nothing to remove (os.Remove returns nil for nonexistent)
-	_ = err
+	// Should not error when nothing to remove (not-exist removal is tolerated)
+	if err := mgr.Disable(); err != nil {
+		t.Fatalf("Disable() when not enabled must not error, got: %v", err)
+	}
+	if mgr.IsEnabled() {
+		t.Error("IsEnabled should be false after Disable()")
+	}
 }
 
 func TestManagerStructFields(t *testing.T) {

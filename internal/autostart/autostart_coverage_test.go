@@ -23,17 +23,24 @@ func TestEnable_Routing(t *testing.T) {
 		t.Logf("Enable() returned error on %s: %v (may be expected in test env)", runtime.GOOS, err)
 	}
 
-	// Clean up
-	defer func() { _ = mgr.Disable() }()
+	// Clean up — a failed cleanup Disable must fail the test, not be swallowed
+	defer func() {
+		if err := mgr.Disable(); err != nil {
+			t.Errorf("cleanup Disable() failed: %v", err)
+		}
+	}()
 }
 
 // TestDisable_Routing tests that Disable routes to the correct platform function.
 func TestDisable_Routing(t *testing.T) {
 	mgr := New("/nonexistent/bin/rampart")
-	err := mgr.Disable()
-	// Should not error even if not enabled
-	if err != nil && !os.IsNotExist(err) {
-		t.Logf("Disable() returned: %v (may be expected)", err)
+	// Disable must succeed even when nothing is enabled: on Linux/Darwin
+	// the not-exist removal is tolerated, on Windows it is best-effort nil.
+	if err := mgr.Disable(); err != nil {
+		t.Fatalf("Disable() when not enabled must not error, got: %v", err)
+	}
+	if mgr.IsEnabled() {
+		t.Error("IsEnabled should be false after Disable()")
 	}
 }
 
@@ -73,7 +80,7 @@ func TestLinux_EnableDisableDirect(t *testing.T) {
 
 	// Test disableLinux
 	if err := mgr.disableLinux(); err != nil {
-		t.Logf("disableLinux() error: %v", err)
+		t.Fatalf("disableLinux() failed: %v", err)
 	}
 
 	// Verify unit file removed

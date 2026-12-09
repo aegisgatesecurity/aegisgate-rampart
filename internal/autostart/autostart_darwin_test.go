@@ -6,6 +6,7 @@ package autostart
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -21,7 +22,11 @@ func TestDarwin_EnableCreatesPlist(t *testing.T) {
 	if err != nil {
 		t.Skipf("Enable() failed: %v", err)
 	}
-	defer func() { _ = mgr.Disable() }()
+	defer func() {
+		if err := mgr.Disable(); err != nil {
+			t.Errorf("cleanup Disable() failed: %v", err)
+		}
+	}()
 
 	plistPath := mgr.plistPath()
 	data, err := os.ReadFile(plistPath)
@@ -60,7 +65,7 @@ func TestDarwin_DisableRemovesPlist(t *testing.T) {
 	}
 
 	if err := mgr.Disable(); err != nil {
-		t.Logf("Disable() error: %v", err)
+		t.Fatalf("Disable() failed: %v", err)
 	}
 
 	if mgr.IsEnabled() {
@@ -76,7 +81,7 @@ func TestDarwin_IsEnabledNotConfigured(t *testing.T) {
 }
 
 func contains(s, substr string) bool {
-	return len(s) >= len(substr) && (s == substr || len(s) > 0)
+	return strings.Contains(s, substr)
 }
 
 func init() {

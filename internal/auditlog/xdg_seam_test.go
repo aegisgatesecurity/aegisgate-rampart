@@ -77,9 +77,14 @@ func TestDefaultAuditLogPath_XDGSeam(t *testing.T) {
 	}
 	// With no XDG override the path must still live under the user
 	// config dir — never a bare $HOME join that ignores the seam.
+	// The config dir name is GOOS-specific (see platform/paths_windows.go).
+	dirName := "aegisgate-rampart"
+	if runtime.GOOS == "windows" {
+		dirName = "AegisGate Rampart"
+	}
 	t.Setenv("XDG_CONFIG_HOME", "")
-	if got := defaultAuditLogPath(); !strings.Contains(got, "aegisgate-rampart") {
-		t.Fatalf("defaultAuditLogPath() = %q, want it under the aegisgate-rampart config dir", got)
+	if got := defaultAuditLogPath(); !strings.Contains(got, dirName) {
+		t.Fatalf("defaultAuditLogPath() = %q, want it under the %s config dir", got, dirName)
 	}
 	// Sanity: the seam must actually move the path (isolation proof).
 	_, err := os.Stat(filepath.Join(root, "xdg"))

@@ -217,12 +217,22 @@ func (m *Manager) writeRegFallback() error {
 	return os.WriteFile(regPath, []byte(regContent), 0644)
 }
 
+// disableWindowsRegistryFn is a seam so tests can inject registry-removal
+// failures; production always uses disableWindowsRegistry.
+var disableWindowsRegistryFn = disableWindowsRegistry
+
 func (m *Manager) disableWindows() error {
-	// Try direct registry removal first
-	_ = disableWindowsRegistry()
-	// Also remove .reg file if it exists
+	// HIGH-FIX (hygiene #1): propagate registry-removal failure so Disable()
+	// never reports success while autostart remains enabled.
+	if err := disableWindowsRegistryFn(); err != nil {
+		return fmt.Errorf("removing registry Run-key entry: %w", err)
+	}
+	// Also remove .reg fallback file if it exists; an absent file is fine.
 	regPath := filepath.Join(platform.ConfigDir(), "rampart-autostart.reg")
-	_ = os.Remove(regPath)
+	// HIGH-FIX (hygiene #2): a failed .reg-file removal must surface too.
+	if err := os.Remove(regPath); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("removing %s: %w", regPath, err)
+	}
 	return nil
 }
 

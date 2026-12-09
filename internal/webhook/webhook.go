@@ -10,6 +10,7 @@ import (
 	"context"
 	"crypto/tls"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -87,25 +88,31 @@ func LoadConfig(path string) (Config, error) {
 	return cfg, err
 }
 
-// Send sends an event to all enabled webhooks
+// sendToWebhookFn is a seam so tests can intercept webhook delivery without
+// real HTTP; production always performs the real send.
+var sendToWebhookFn = func(m *Manager, ctx context.Context, wh WebhookConfig, event Event) error {
+	return m.sendToWebhook(ctx, wh, event)
+}
+
+// Send sends the event to every enabled webhook and aggregates delivery
+// failures. HIGH-FIX (hygiene #3): one webhook succeeding must never hide
+// another failing — partial failure is returned via errors.Join.
 func (m *Manager) Send(ctx context.Context, event Event) error {
 	m.mu.RLock()
 	webhooks := m.config.Webhooks
 	m.mu.RUnlock()
 
-	var lastErr error
+	var errs []error
 	for _, wh := range webhooks {
 		if !wh.Enabled {
 			continue
 		}
-
-		if err := m.sendToWebhook(ctx, wh, event); err != nil {
-			lastErr = err
+		if err := sendToWebhookFn(m, ctx, wh, event); err != nil {
+			errs = append(errs, fmt.Errorf("webhook %s: %w", wh.URL, err))
 			continue
 		}
 	}
-
-	return lastErr
+	return errors.Join(errs...)
 }
 
 func (m *Manager) sendToWebhook(ctx context.Context, wh WebhookConfig, event Event) error {

@@ -10,6 +10,7 @@ package enterprise
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -34,8 +35,12 @@ func init() {
 	defaultGate = &Gate{
 		configPath: getConfigPath(),
 	}
-	// Load existing connection config
-	_ = defaultGate.loadConfig()
+	// Load existing connection config.
+	// HIGH-FIX (hygiene #4): a corrupt/unreadable config must never be
+	// silently treated as "not connected" — surface the load failure.
+	if err := defaultGate.loadConfig(); err != nil {
+		log.Printf("enterprise gate: loading connection config %s failed: %v — treating as not connected", defaultGate.configPath, err)
+	}
 }
 
 // PlatformConfig holds Platform connection settings.

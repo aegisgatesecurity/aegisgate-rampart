@@ -4,7 +4,10 @@
 package autostart
 
 import (
+	"errors"
 	"fmt"
+	"syscall"
+
 	"golang.org/x/sys/windows/registry"
 )
 
@@ -32,8 +35,13 @@ func disableWindowsRegistry() error {
 	defer k.Close()
 
 	if err := k.DeleteValue("AegisGateRampart"); err != nil {
-		// Value doesn't exist is not an error
-		return nil
+		if errors.Is(err, syscall.ERROR_FILE_NOT_FOUND) {
+			// Value doesn't exist is not an error.
+			return nil
+		}
+		// HIGH-FIX (hygiene #11): permission/corruption errors must surface
+		// instead of masking as "value doesn't exist".
+		return fmt.Errorf("deleting registry value: %w", err)
 	}
 	return nil
 }

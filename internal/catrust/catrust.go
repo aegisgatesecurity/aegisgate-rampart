@@ -210,7 +210,7 @@ func setupTrustDarwinWith(run runner, certPath string) SetupResult {
 func checkTrustLinuxWith(certPath string) Status {
 	status := Status{Trusted: false, Platform: "linux", CertPath: certPath}
 	// Check if cert exists in the system trust store
-	if _, err := os.Stat(linuxTrustStorePath); err == nil {
+	if _, err := os.Stat(linuxTrustDestFor(certPath)); err == nil {
 		status.Trusted = true
 		status.Message = "CA certificate is trusted (system trust store)"
 	} else {
@@ -220,11 +220,12 @@ func checkTrustLinuxWith(certPath string) Status {
 }
 
 func setupTrustLinuxWith(run runner, certPath string) SetupResult {
-	if output, err := run("sudo", "cp", certPath, linuxTrustStorePath); err != nil {
+	dest := linuxTrustDestFor(certPath)
+	if output, err := run("sudo", "cp", certPath, dest); err != nil {
 		return SetupResult{
 			Success: false,
 			Message: fmt.Sprintf("Failed to copy certificate: %s\n%s", err, output),
-			Command: fmt.Sprintf("sudo cp %s %s", certPath, linuxTrustStorePath),
+			Command: fmt.Sprintf("sudo cp %s %s", certPath, dest),
 		}
 	}
 	if output, err := run("sudo", "update-ca-certificates"); err != nil {
@@ -237,7 +238,7 @@ func setupTrustLinuxWith(run runner, certPath string) SetupResult {
 	return SetupResult{
 		Success: true,
 		Message: "CA certificate installed and trusted in Linux system trust store",
-		Command: fmt.Sprintf("sudo cp %s %s && sudo update-ca-certificates", certPath, linuxTrustStorePath),
+		Command: fmt.Sprintf("sudo cp %s %s && sudo update-ca-certificates", certPath, dest),
 	}
 }
 
@@ -279,4 +280,73 @@ func setupTrustWindowsWith(run runner, certPath string) SetupResult {
 // DefaultCACertPath returns the default CA certificate path for the current platform.
 func DefaultCACertPath() string {
 	return filepath.Join(platform.ConfigDir(), "ca.crt")
+}
+
+// DefaultPQCACertPath returns the default post-quantum (ML-DSA-65) CA
+// certificate path for the current platform (PQC Phase 4). The file is
+// generated alongside the classical CA by certinit; it may not exist on
+// legacy-only installs (ca_algorithm: "ecdsa") — callers must os.Stat it.
+func DefaultPQCACertPath() string {
+	return filepath.Join(platform.ConfigDir(), "ca-mldsa.crt")
+}
+
+// ExistingCACertPaths returns every Rampart CA certificate that currently
+// exists on disk, classical first, post-quantum second. When no CA exists
+// yet the slice is empty (a fresh install that has not run the proxy).
+func ExistingCACertPaths() []string {
+	candidates := []string{DefaultCACertPath(), DefaultPQCACertPath()}
+	var paths []string
+	for _, p := range candidates {
+		if _, err := os.Stat(p); err == nil {
+			paths = append(paths, p)
+		}
+	}
+	return paths
+}
+
+// CheckTrustAll checks trust status for every path and reports whether ALL
+// of them are trusted. An empty path list is not trusted (nothing to trust).
+func CheckTrustAll(certPaths []string) ([]Status, bool) {
+	statuses := make([]Status, 0, len(certPaths))
+	allTrusted := len(certPaths) > 0
+	for _, p := range certPaths {
+		st := CheckTrust(p)
+		statuses = append(statuses, st)
+		if !st.Trusted {
+			allTrusted = false
+		}
+	}
+	return statuses, allTrusted
+}
+
+// SetupTrustAll installs every given CA certificate into the system trust
+// store and reports whether ALL of them succeeded.
+func SetupTrustAll(certPaths []string) ([]SetupResult, bool) {
+	return setupTrustAllWith(SetupTrust, certPaths)
+}
+
+// setupTrustAllWith is the testable core of SetupTrustAll (seam for the
+// per-file setup function).
+func setupTrustAllWith(setup func(string) SetupResult, certPaths []string) ([]SetupResult, bool) {
+	results := make([]SetupResult, 0, len(certPaths))
+	allOK := len(certPaths) > 0
+	for _, p := range certPaths {
+		res := setup(p)
+		results = append(results, res)
+		if !res.Success {
+			allOK = false
+		}
+	}
+	return results, allOK
+}
+
+// linuxTrustDestFor maps a CA certificate source path to its destination in
+// the Linux system trust store. The classical CA keeps its historical
+// destination; the post-quantum CA gets its own file so installing one does
+// not overwrite the other (PQC Phase 4 dual-CA installs).
+func linuxTrustDestFor(certPath string) string {
+	if certPath == DefaultCACertPath() {
+		return linuxTrustStorePath
+	}
+	return filepath.Join(filepath.Dir(linuxTrustStorePath), "aegisgate-rampart-ca-pqc.crt")
 }

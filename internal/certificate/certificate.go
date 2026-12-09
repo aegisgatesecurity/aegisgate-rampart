@@ -12,6 +12,7 @@ import (
 	"crypto/cipher"
 	"crypto/ecdsa"
 	"crypto/elliptic"
+	"crypto/mldsa"
 	"crypto/rand"
 	"crypto/sha256"
 	"crypto/x509"
@@ -45,6 +46,14 @@ type Manager struct {
 	autoGenerate  bool
 	caCertificate *Certificate
 	caPrivateKey  interface{}
+	// PQC Phase 4: post-quantum CA (ML-DSA-65). During the rotation the
+	// classical ECDSA CA above remains the compatibility CA: clients that
+	// do not advertise ML-DSA in their TLS ClientHello keep getting ECDSA
+	// leafs signed by it (G2 semantics: old-CA leafs are served until the
+	// compat CA's natural expiry). Capable clients get ML-DSA leafs signed
+	// by the PQ CA. See pqc-signature-rotation-design.md §5.
+	pqCACertificate *Certificate
+	pqCAPrivateKey  *mldsa.PrivateKey
 }
 
 // NewManager creates a new certificate manager
@@ -128,29 +137,192 @@ func (m *Manager) generateSelfSignedLocked() (*Certificate, error) {
 	return certObj, nil
 }
 
+// GenerateMLDSASelfSigned generates a self-signed ML-DSA-65 CA certificate
+// (PQC Phase 4). The CA is the post-quantum primary: ML-DSA-capable clients
+// receive leafs signed by it. Returns the same Certificate shape as
+// GenerateSelfSigned so Save/GetCACertificate callers work unchanged.
+func (m *Manager) GenerateMLDSASelfSigned() (*Certificate, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.generateMLDSASelfSignedLocked()
+}
+
+// generateMLDSASelfSignedLocked implements ML-DSA CA generation without taking
+// the lock (mirrors generateSelfSignedLocked).
+func (m *Manager) generateMLDSASelfSignedLocked() (*Certificate, error) {
+	key, err := mldsa.GenerateKey(mldsa.MLDSA65())
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate ML-DSA-65 private key: %w", err)
+	}
+
+	serialNumber, err := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 128))
+	if err != nil {
+		return nil, fmt.Errorf("failed to generate serial number: %w", err)
+	}
+
+	// Same subject family as the classical CA so existing trust-store
+	// tooling (e.g. keychain lookups on "AegisGate CA") still matches; the
+	// OU distinguishes the parameter set for operators browsing the store.
+	template := x509.Certificate{
+		SerialNumber: serialNumber,
+		Subject: pkix.Name{
+			CommonName:         "AegisGate CA",
+			Organization:       []string{"AegisGate"},
+			OrganizationalUnit: []string{"ML-DSA-65"},
+			Country:            []string{"US"},
+			Province:           []string{"California"},
+			Locality:           []string{"San Francisco"},
+		},
+		NotBefore:             time.Now(),
+		NotAfter:              time.Now().AddDate(10, 0, 0),
+		KeyUsage:              x509.KeyUsageDigitalSignature | x509.KeyUsageCertSign,
+		BasicConstraintsValid: true,
+		IsCA:                  true,
+		// HIGH-6 FIX parity: restrict CA to only sign end-entity certs
+		MaxPathLen:     0,
+		MaxPathLenZero: true,
+	}
+
+	certDER, err := x509.CreateCertificate(rand.Reader, &template, &template, key.Public(), key)
+	if err != nil {
+		return nil, fmt.Errorf("failed to create ML-DSA CA certificate: %w", err)
+	}
+
+	cert, err := x509.ParseCertificate(certDER)
+	if err != nil {
+		return nil, fmt.Errorf("failed to parse ML-DSA CA certificate: %w", err)
+	}
+
+	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
+	keyDER, err := x509.MarshalPKCS8PrivateKey(key)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal ML-DSA private key: %w", err)
+	}
+	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+
+	certObj := &Certificate{
+		Certificate: cert,
+		PrivateKey:  key,
+		CertBytes:   certPEM,
+		KeyBytes:    keyPEM,
+	}
+	// PQ CA gets its own cache slot so HIGH-4 eviction never drops it.
+	m.certCache["mldsa-ca"] = certObj
+	m.pqCACertificate = certObj
+	m.pqCAPrivateKey = key
+
+	return certObj, nil
+}
+
+// HasMLDSACA reports whether a post-quantum (ML-DSA) CA is loaded.
+func (m *Manager) HasMLDSACA() bool {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.pqCACertificate != nil
+}
+
+// GetMLDSACACertificate returns the ML-DSA CA certificate.
+func (m *Manager) GetMLDSACACertificate() (*Certificate, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	if m.pqCACertificate == nil {
+		return nil, fmt.Errorf("ML-DSA CA certificate not loaded")
+	}
+	return m.pqCACertificate, nil
+}
+
+// LoadMLDSACAFromFiles loads an ML-DSA CA certificate and private key from
+// PEM files (PKCS8 "PRIVATE KEY" key file). Fails closed on anything that is
+// not an ML-DSA CA — a classical or malformed CA must never silently become
+// the PQ primary.
+func (m *Manager) LoadMLDSACAFromFiles(certPath, keyPath string) error {
+	certPEM, err := os.ReadFile(certPath)
+	if err != nil {
+		return fmt.Errorf("read ML-DSA CA cert: %w", err)
+	}
+	keyPEM, err := os.ReadFile(keyPath)
+	if err != nil {
+		return fmt.Errorf("read ML-DSA CA key: %w", err)
+	}
+
+	certBlock, _ := pem.Decode(certPEM)
+	if certBlock == nil {
+		return fmt.Errorf("failed to decode ML-DSA CA cert PEM")
+	}
+	parsedCert, err := x509.ParseCertificate(certBlock.Bytes)
+	if err != nil {
+		return fmt.Errorf("parse ML-DSA CA cert: %w", err)
+	}
+	if parsedCert.PublicKeyAlgorithm != x509.MLDSA {
+		return fmt.Errorf("CA certificate at %s is %s, not ML-DSA", certPath, parsedCert.PublicKeyAlgorithm)
+	}
+
+	keyBlock, _ := pem.Decode(keyPEM)
+	if keyBlock == nil {
+		return fmt.Errorf("failed to decode ML-DSA CA key PEM")
+	}
+	parsedKey, err := x509.ParsePKCS8PrivateKey(keyBlock.Bytes)
+	if err != nil {
+		return fmt.Errorf("parse ML-DSA CA private key: %w", err)
+	}
+	mldsaKey, ok := parsedKey.(*mldsa.PrivateKey)
+	if !ok {
+		return fmt.Errorf("CA key at %s is %T, not ML-DSA", keyPath, parsedKey)
+	}
+	if !mldsaKey.PublicKey().Equal(parsedCert.PublicKey) {
+		return fmt.Errorf("ML-DSA CA cert and key do not match")
+	}
+
+	certObj := &Certificate{
+		Certificate: parsedCert,
+		PrivateKey:  mldsaKey,
+		CertBytes:   certPEM,
+		KeyBytes:    keyPEM,
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.certCache["mldsa-ca"] = certObj
+	m.pqCACertificate = certObj
+	m.pqCAPrivateKey = mldsaKey
+	return nil
+}
+
 // GenerateProxyCertificate generates a proxy certificate for MITM
 func (m *Manager) GenerateProxyCertificate(hostname string) (*Certificate, error) {
+	return m.GenerateProxyCertificateForClient(hostname, false)
+}
+
+// GenerateProxyCertificateForClient mints a MITM leaf for hostname, adaptive
+// to the client's PQ capability (PQC Phase 4, design doc §5):
+//   - mldsaCapable && ML-DSA CA loaded → ML-DSA-65 leaf signed by the PQ CA
+//   - otherwise → classical ECDSA P-256 leaf signed by the classical CA
+//
+// Adaptive selection only ever upgrades: a capable client with no PQ CA
+// loaded gets the classical leaf (no client breakage), never an error. A
+// legacy client keeps getting classical leafs until the classical CA's
+// natural expiry (G2 semantics); after expiry minting fails closed.
+// Leafs are cached per (host, client-algo-class) so signing cost is
+// per-host-visit, not per-connection.
+func (m *Manager) GenerateProxyCertificateForClient(hostname string, mldsaCapable bool) (*Certificate, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	if m.caCertificate == nil {
-		ca, err := m.generateSelfSignedLocked()
-		if err != nil {
+		if _, err := m.generateSelfSignedLocked(); err != nil {
 			return nil, err
 		}
-		m.caCertificate = ca
 	}
 
-	if cached, exists := m.certCache[hostname]; exists {
+	cacheKey := hostname
+	useMLDSA := mldsaCapable && m.pqCACertificate != nil
+	if useMLDSA {
+		cacheKey = "mldsa\x00" + hostname
+	}
+
+	if cached, exists := m.certCache[cacheKey]; exists {
 		return cached, nil
 	}
 
-	key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
-	if err != nil {
-		return nil, fmt.Errorf("failed to generate private key: %w", err)
-	}
-
-	// MEDIUM-1 FIX: use cryptographically random serial number
 	serialNumber, err := rand.Int(rand.Reader, new(big.Int).Lsh(big.NewInt(1), 128))
 	if err != nil {
 		return nil, fmt.Errorf("failed to generate serial number: %w", err)
@@ -177,9 +349,48 @@ func (m *Manager) GenerateProxyCertificate(hostname string) (*Certificate, error
 		template.DNSNames = []string{hostname}
 	}
 
-	certDER, err := x509.CreateCertificate(rand.Reader, &template, m.caCertificate.Certificate, &key.PublicKey, m.caPrivateKey)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create certificate: %w", err)
+	var certDER []byte
+	var keyPEM []byte
+	var privateKey interface{}
+	if useMLDSA {
+		if time.Now().After(m.pqCACertificate.Certificate.NotAfter) {
+			return nil, fmt.Errorf("ML-DSA CA certificate expired — refuse to mint leafs (fail closed)")
+		}
+		leafKey, err := mldsa.GenerateKey(mldsa.MLDSA65())
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate ML-DSA-65 leaf key: %w", err)
+		}
+		// ML-DSA keys are signature-only; KeyEncipherment is a key-exchange
+		// (RSA-era) usage that does not apply.
+		template.KeyUsage = x509.KeyUsageDigitalSignature
+		certDER, err = x509.CreateCertificate(rand.Reader, &template, m.pqCACertificate.Certificate, leafKey.PublicKey(), m.pqCAPrivateKey)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create ML-DSA certificate: %w", err)
+		}
+		keyDER, err := x509.MarshalPKCS8PrivateKey(leafKey)
+		if err != nil {
+			return nil, fmt.Errorf("failed to marshal ML-DSA leaf key: %w", err)
+		}
+		keyPEM = pem.EncodeToMemory(&pem.Block{Type: "PRIVATE KEY", Bytes: keyDER})
+		privateKey = leafKey
+	} else {
+		if time.Now().After(m.caCertificate.Certificate.NotAfter) {
+			return nil, fmt.Errorf("classical CA certificate expired — refuse to mint leafs (fail closed, natural expiry reached)")
+		}
+		key, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+		if err != nil {
+			return nil, fmt.Errorf("failed to generate private key: %w", err)
+		}
+		certDER, err = x509.CreateCertificate(rand.Reader, &template, m.caCertificate.Certificate, &key.PublicKey, m.caPrivateKey)
+		if err != nil {
+			return nil, fmt.Errorf("failed to create certificate: %w", err)
+		}
+		keyDER, err := x509.MarshalECPrivateKey(key)
+		if err != nil {
+			return nil, fmt.Errorf("failed to marshal private key: %w", err)
+		}
+		keyPEM = pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
+		privateKey = key
 	}
 
 	cert, err := x509.ParseCertificate(certDER)
@@ -188,25 +399,20 @@ func (m *Manager) GenerateProxyCertificate(hostname string) (*Certificate, error
 	}
 
 	certPEM := pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: certDER})
-	keyDER, err := x509.MarshalECPrivateKey(key)
-	if err != nil {
-		return nil, fmt.Errorf("failed to marshal private key: %w", err)
-	}
-	keyPEM := pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: keyDER})
 
 	certObj := &Certificate{
 		Certificate: cert,
-		PrivateKey:  key,
+		PrivateKey:  privateKey,
 		CertBytes:   certPEM,
 		KeyBytes:    keyPEM,
 	}
-	m.certCache[hostname] = certObj
+	m.certCache[cacheKey] = certObj
 
 	// HIGH-4 FIX: evict oldest entries when cache exceeds max size
 	if len(m.certCache) > maxCertCacheSize {
 		// Simple eviction: remove one random entry (not truly LRU, but bounded)
 		for k := range m.certCache {
-			if k != "self-signed-ca" && k != hostname {
+			if !isProtectedCacheKey(k, hostname) {
 				delete(m.certCache, k)
 				break
 			}
@@ -214,6 +420,16 @@ func (m *Manager) GenerateProxyCertificate(hostname string) (*Certificate, error
 	}
 
 	return certObj, nil
+}
+
+// isProtectedCacheKey reports whether a cache entry must survive HIGH-4
+// eviction: the CA slots and the entry just inserted for hostname (in either
+// algo class).
+func isProtectedCacheKey(key, hostname string) bool {
+	if key == "self-signed-ca" || key == "mldsa-ca" {
+		return true
+	}
+	return key == hostname || key == "mldsa\x00"+hostname
 }
 
 // LoadCAFromFiles loads a CA certificate and private key from PEM files.

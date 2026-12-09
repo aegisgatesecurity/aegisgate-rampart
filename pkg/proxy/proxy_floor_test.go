@@ -115,16 +115,32 @@ func startProxyOn(t *testing.T, p *Proxy, cfg *config.Config) string {
 }
 
 // mitmClient returns an http.Client that routes HTTPS through the proxy and
-// trusts the Rampart CA (so MITM'd certificates validate).
+// trusts the Rampart CAs (so MITM'd certificates validate). PQC Phase 4:
+// the client must trust BOTH the classical CA and the ML-DSA-65 CA — a
+// PQ-capable client (any Go 1.27 TLS stack) is served ML-DSA leafs, matching
+// what `rampart --trust` installs into the system trust store.
 func mitmClient(t *testing.T, proxyURL string) http.Client {
 	t.Helper()
-	caPath := filepath.Join(platform.ConfigDir(), "ca.crt")
-	caPEM, err := os.ReadFile(caPath)
-	if err != nil {
-		t.Fatalf("reading generated CA cert: %v", err)
-	}
 	pool := x509.NewCertPool()
-	if !pool.AppendCertsFromPEM(caPEM) {
+	caPaths := []string{
+		filepath.Join(platform.ConfigDir(), "ca.crt"),
+		filepath.Join(platform.ConfigDir(), "ca-mldsa.crt"),
+	}
+	added := 0
+	for _, caPath := range caPaths {
+		caPEM, err := os.ReadFile(caPath)
+		if err != nil {
+			// Only ca.crt is mandatory (ecdsa-only installs have no PQ CA).
+			if caPath != caPaths[0] {
+				continue
+			}
+			t.Fatalf("reading generated CA cert: %v", err)
+		}
+		if pool.AppendCertsFromPEM(caPEM) {
+			added++
+		}
+	}
+	if added == 0 {
 		t.Fatal("generated CA cert could not be parsed into a pool")
 	}
 	tr := &http.Transport{

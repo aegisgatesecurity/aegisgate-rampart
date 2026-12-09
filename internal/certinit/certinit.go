@@ -61,7 +61,29 @@ type Config struct {
 	// CAKeyFile is the filename for the CA private key PEM.
 	// Defaults to "ca.key".
 	CAKeyFile string `yaml:"ca_key_file"`
+
+	// PQCACertFile is the filename for the post-quantum (ML-DSA-65) CA
+	// certificate PEM. PQC Phase 4. Defaults to "ca-mldsa.crt".
+	PQCACertFile string `yaml:"pq_ca_cert_file"`
+
+	// PQCAKeyFile is the filename for the post-quantum CA private key PEM.
+	// Defaults to "ca-mldsa.key".
+	PQCAKeyFile string `yaml:"pq_ca_key_file"`
+
+	// CAAlgorithm selects the CA generation posture (PQC Phase 4):
+	//   - "" (default) or "mldsa65": generate an ML-DSA-65 CA alongside the
+	//     classical ECDSA CA (dual-CA transition: ML-DSA primary, ECDSA
+	//     compatibility, adaptive leafs per client capability)
+	//   - "ecdsa": legacy behavior — classical CA only, no PQ files
+	CAAlgorithm string `yaml:"ca_algorithm"`
 }
+
+// CA algorithm knob values (config-style strings, matching tls_min_version's
+// knob convention; unknown values fail closed to the modern default).
+const (
+	CAAlgorithmMLDSA65 = "mldsa65"
+	CAAlgorithmECDSA   = "ecdsa"
+)
 
 // DefaultConfig returns the default certificate initialization configuration.
 func DefaultConfig() Config {
@@ -73,6 +95,8 @@ func DefaultConfig() Config {
 		KeyFile:      "server.key",
 		CACertFile:   "ca.crt",
 		CAKeyFile:    "ca.key",
+		PQCACertFile: "ca-mldsa.crt",
+		PQCAKeyFile:  "ca-mldsa.key",
 	}
 }
 
@@ -101,6 +125,19 @@ type Result struct {
 
 	// ServerExpiry is the NotAfter date of the server certificate.
 	ServerExpiry time.Time
+
+	// PQCACertPath is the full path to the post-quantum (ML-DSA-65) CA
+	// certificate file. Empty when CAAlgorithm is "ecdsa".
+	PQCACertPath string
+
+	// PQCAKeyPath is the full path to the post-quantum CA private key file.
+	PQCAKeyPath string
+
+	// PQCAGenerated is true if the ML-DSA CA was generated during this run.
+	PQCAGenerated bool
+
+	// PQCAExisting is true if a valid ML-DSA CA already existed and was kept.
+	PQCAExisting bool
 
 	// Warnings contains any non-fatal issues detected during initialization.
 	Warnings []string
@@ -140,6 +177,11 @@ func EnsureCerts(cfg Config) (*Result, error) {
 	if existing {
 		result.Existing = true
 		result.Warnings = warnings
+		// PQC Phase 4: an existing (legacy) install gains the ML-DSA CA
+		// alongside its already-trusted classical CA — never overwrites it.
+		if err := ensurePQCA(cfg, result); err != nil {
+			return nil, err
+		}
 		return result, nil
 	}
 
@@ -158,6 +200,12 @@ func EnsureCerts(cfg Config) (*Result, error) {
 	}
 
 	result.CAExpiry = caCert.Certificate.NotAfter
+
+	// PQC Phase 4: fresh install — generate the ML-DSA-65 CA alongside the
+	// classical compat CA (dual-CA transition posture; see design doc §5).
+	if err := ensurePQCA(cfg, result); err != nil {
+		return nil, err
+	}
 
 	// Generate server certificate for each hostname
 	// For Community tier, we generate one server cert with all SANs
@@ -181,6 +229,55 @@ func EnsureCerts(cfg Config) (*Result, error) {
 	result.Warnings = warnings
 
 	return result, nil
+}
+
+// ensurePQCA generates the post-quantum (ML-DSA-65) CA if the dual-CA
+// posture is active (CAAlgorithm "" or "mldsa65") and no valid PQ CA exists
+// yet. Idempotent: an existing valid PQ CA is kept (PQCAExisting); a missing
+// or invalid one is generated fresh (PQCAGenerated). With CAAlgorithm
+// "ecdsa" this is a no-op (legacy posture). A corrupted/legacy PQ cert file
+// is NOT silently trusted — it is regenerated (fail closed to a known-good
+// ML-DSA-65 CA) and a warning is recorded.
+func ensurePQCA(cfg Config, result *Result) error {
+	if cfg.CAAlgorithm == CAAlgorithmECDSA {
+		return nil
+	}
+	pqCertFile := cfg.PQCACertFile
+	if pqCertFile == "" {
+		pqCertFile = "ca-mldsa.crt"
+	}
+	pqKeyFile := cfg.PQCAKeyFile
+	if pqKeyFile == "" {
+		pqKeyFile = "ca-mldsa.key"
+	}
+	result.PQCACertPath = filepath.Join(cfg.CertDir, pqCertFile)
+	result.PQCAKeyPath = filepath.Join(cfg.CertDir, pqKeyFile)
+
+	if cert, err := parseCertificateFile(result.PQCACertPath); err == nil {
+		if _, kerr := parseKeyFile(result.PQCAKeyPath); kerr == nil &&
+			cert.PublicKeyAlgorithm == x509.MLDSA && cert.NotAfter.After(time.Now()) {
+			result.PQCAExisting = true
+			return nil
+		}
+		result.Warnings = append(result.Warnings,
+			"existing ML-DSA CA invalid or not ML-DSA — regenerating PQ CA (re-run 'rampart trust' to install the new one)")
+	} else if _, statErr := os.Stat(result.PQCACertPath); statErr == nil {
+		// A PQ cert file exists but is unreadable/corrupted — same treatment:
+		// regenerate and warn, never silently trust it.
+		result.Warnings = append(result.Warnings,
+			"existing ML-DSA CA file is unreadable — regenerating PQ CA (re-run 'rampart trust' to install the new one)")
+	}
+
+	mgr := certificate.NewManager()
+	pqCert, err := mgr.GenerateMLDSASelfSigned()
+	if err != nil {
+		return fmt.Errorf("failed to generate ML-DSA CA certificate: %w", err)
+	}
+	if err := mgr.Save(pqCert, result.PQCACertPath, result.PQCAKeyPath); err != nil {
+		return fmt.Errorf("failed to save ML-DSA CA certificate: %w", err)
+	}
+	result.PQCAGenerated = true
+	return nil
 }
 
 // checkExistingCerts checks whether valid certificates already exist on disk.

@@ -990,9 +990,9 @@ func TestRunProxy_InvalidMode(t *testing.T) {
 
 func TestHandleTrust_MissingCert(t *testing.T) {
 	redirectUserDirs(t)
-	// With no CA certificate present, CheckTrust reports untrusted and
-	// SetupTrust fails with "certificate not found" — the failure branch
-	// prints the ❌ message plus platform instructions.
+	// With no CA certificates present (PQC Phase 4: handleTrust now covers
+	// the classical AND the ML-DSA CA), handleTrust must report that no CAs
+	// were found and exit gracefully — no per-file trust status exists to print.
 	old := os.Stdout
 	r, w, _ := os.Pipe()
 	os.Stdout = w
@@ -1002,8 +1002,8 @@ func TestHandleTrust_MissingCert(t *testing.T) {
 	var buf bytes.Buffer
 	_, _ = buf.ReadFrom(r)
 	out := buf.String()
-	if !strings.Contains(out, "Trusted: false") {
-		t.Fatalf("missing cert must report untrusted, got: %s", out)
+	if !strings.Contains(out, "No CA certificates found") {
+		t.Fatalf("missing certs must report the no-CA state, got: %s", out)
 	}
 }
 

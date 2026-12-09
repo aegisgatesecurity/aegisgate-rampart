@@ -68,6 +68,41 @@ func mitmServerTLSConfig(knob string, leaf tls.Certificate) *tls.Config {
 	return cfg
 }
 
+// clientMLDSACapable reports whether a client's TLS ClientHello
+// signature_algorithms list advertises any ML-DSA scheme (PQC Phase 4,
+// design doc §5). TLS 1.3 advertises supported signature algorithms before
+// the certificate is sent, so this is deterministic. Clients that only
+// offer classical schemes (or TLS 1.2-only clients, where the ML-DSA
+// codepoints are not defined) get the classical ECDSA leaf — adaptive means
+// no client breakage.
+func clientMLDSACapable(schemes []tls.SignatureScheme) bool {
+	for _, s := range schemes {
+		switch s {
+		case tls.MLDSA44, tls.MLDSA65, tls.MLDSA87:
+			return true
+		}
+	}
+	return false
+}
+
+// mitmAdaptiveServerTLSConfig builds the client-facing MITM TLS config with
+// a GetCertificate callback: the leaf is minted per connection from the
+// client's actual ClientHello, selecting ML-DSA-65 for capable clients and
+// the classical ECDSA leaf otherwise. The leaf cache inside the certificate
+// manager is keyed per (host, algo-class), so signing cost is per-host-visit.
+func mitmAdaptiveServerTLSConfig(knob string, getCert func(*tls.ClientHelloInfo) (*tls.Certificate, error)) *tls.Config {
+	minVersion := tlsMinVersionFromKnob(knob)
+	cfg := &tls.Config{
+		MinVersion:     minVersion,
+		GetCertificate: getCert,
+	}
+	if minVersion == tls.VersionTLS12 {
+		// HIGH-5 fix applies only on the legacy fallback leg.
+		cfg.CipherSuites = classicalAEADSuites
+	}
+	return cfg
+}
+
 // upstreamClientTLSConfig builds the TLS client config for the upstream
 // (AI provider) leg. Default: TLS 1.3 minimum, default group preferences
 // (hybrid X25519MLKEM768 offered first). Escape hatch: TLS 1.2 + classical

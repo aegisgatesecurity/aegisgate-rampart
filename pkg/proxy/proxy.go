@@ -24,10 +24,10 @@ package proxy
 import (
 	"bufio"
 	"context"
-	"crypto/ecdsa"
 	"crypto/rand"
 	"crypto/subtle"
 	"crypto/tls"
+	"crypto/x509"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -236,6 +236,18 @@ func New(cfg *config.Config) (*Proxy, error) {
 		}
 	} else {
 		log.Printf("rampart: loaded CA from %s for MITM certificate signing", result.CACertPath)
+	}
+
+	// PQC Phase 4: load the post-quantum (ML-DSA-65) CA if certinit produced
+	// one. When present, ML-DSA-capable clients (per ClientHello
+	// signature_algorithms) get ML-DSA leafs; everyone else keeps getting
+	// the classical ECDSA leafs above (adaptive, no client breakage).
+	if result.PQCACertPath != "" {
+		if err := p.certMgr.LoadMLDSACAFromFiles(result.PQCACertPath, result.PQCAKeyPath); err != nil {
+			log.Printf("rampart: warning: could not load ML-DSA CA (%v) — MITM stays on classical ECDSA leafs only", err)
+		} else {
+			log.Printf("rampart: loaded ML-DSA-65 CA from %s — adaptive MITM leafs enabled", result.PQCACertPath)
+		}
 	}
 
 	// HIGH-7/MEDIUM-6 + PQC Phase B: create a shared transport with explicit
@@ -822,14 +834,30 @@ func (p *Proxy) tunnel(w http.ResponseWriter, r *http.Request) {
 func (p *Proxy) interceptHTTPS(w http.ResponseWriter, r *http.Request) {
 	host := r.URL.Hostname()
 
-	// Generate a MITM certificate for this domain on the fly
-	mitmCert, err := p.certMgr.GenerateProxyCertificate(host)
-	if err != nil {
-		// HIGH-2 FIX: do NOT fall back to pass-through tunnel for target domains
-		// (that would bypass all detection). Instead, return an error to the client.
-		log.Printf("rampart: error generating MITM cert for target domain: %v", err)
-		http.Error(w, "MITM certificate generation failed — request blocked to prevent detection bypass", http.StatusServiceUnavailable)
-		return
+	// PQC Phase 4: the MITM leaf is now minted adaptively from the client's
+	// actual TLS ClientHello (signature_algorithms): ML-DSA-65 leaf for
+	// ML-DSA-capable clients, classical ECDSA leaf otherwise. If minting
+	// fails inside the callback the TLS handshake fails and the connection
+	// is dropped below — the HIGH-2 contract (never fall back to tunnel for
+	// target domains; a cert failure must not bypass detection) is
+	// preserved: a failed leaf = failed connection, never a pass-through.
+	getCert := func(chi *tls.ClientHelloInfo) (*tls.Certificate, error) {
+		capable := clientMLDSACapable(chi.SignatureSchemes)
+		mitmCert, err := p.certMgr.GenerateProxyCertificateForClient(host, capable)
+		if err != nil {
+			return nil, err
+		}
+		algo := "ECDSA-P256"
+		if mitmCert.Certificate.PublicKeyAlgorithm == x509.MLDSA {
+			algo = "ML-DSA-65"
+		}
+		// Per-(host, algo-class) log line doubles as the compat telemetry
+		// that gate G4 (flip default to ML-DSA-only) will be decided on.
+		log.Printf("rampart: MITM leaf for %q served as %s (client mldsa-capable=%v)", host, algo, capable)
+		return &tls.Certificate{
+			Certificate: [][]byte{mitmCert.Certificate.Raw},
+			PrivateKey:  mitmCert.PrivateKey,
+		}, nil
 	}
 
 	// Hijack the connection
@@ -852,24 +880,14 @@ func (p *Proxy) interceptHTTPS(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Parse the MITM certificate into a tls.Certificate
-	var tlsCert tls.Certificate
-	switch key := mitmCert.PrivateKey.(type) {
-	case *ecdsa.PrivateKey:
-		tlsCert = tls.Certificate{
-			Certificate: [][]byte{mitmCert.Certificate.Raw},
-			PrivateKey:  key,
-		}
-	default:
-		// Fallback: use PEM bytes directly
-		tlsCert, _ = tls.X509KeyPair(mitmCert.CertBytes, mitmCert.KeyBytes)
-	}
-
-	// Wrap the hijacked connection with TLS (we act as TLS server to the client)
-	// PQC Phase B: default min TLS 1.3 (hybrid X25519MLKEM768); the classical
-	// AEAD allow-list now applies only on the tls_min_version: "1.2" escape
-	// hatch (see tlspolicy.go).
-	tlsConfig := mitmServerTLSConfig(p.cfg.TLSMinVersion, tlsCert)
+	// Wrap the hijacked connection with TLS (we act as TLS server to the
+	// client). PQC Phase B: default min TLS 1.3 (hybrid X25519MLKEM768);
+	// the classical AEAD allow-list now applies only on the
+	// tls_min_version: "1.2" escape hatch (see tlspolicy.go).
+	// PQC Phase 4: the leaf is minted adaptively inside the callback from
+	// the client's ClientHello (ML-DSA-65 for capable clients, ECDSA-P256
+	// otherwise) — see getCert above.
+	tlsConfig := mitmAdaptiveServerTLSConfig(p.cfg.TLSMinVersion, getCert)
 
 	tlsConn := tls.Server(hijackedConn, tlsConfig)
 	if err := tlsConn.Handshake(); err != nil {

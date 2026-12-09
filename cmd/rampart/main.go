@@ -321,25 +321,36 @@ func getConfigDir() string {
 }
 
 // handleTrust handles the --trust flag: install CA cert into system trust store.
+// PQC Phase 4: installs every existing Rampart CA (classical + ML-DSA-65) so
+// both capable and legacy clients can verify MITM leafs.
 func handleTrust() {
-	certPath := catrust.DefaultCACertPath()
-	status := catrust.CheckTrust(certPath)
-	fmt.Printf("CA Certificate: %s\n", status.CertPath)
-	fmt.Printf("Platform: %s\n", status.Platform)
-	fmt.Printf("Trusted: %v\n", status.Trusted)
-	fmt.Printf("Status: %s\n\n", status.Message)
-
-	if status.Trusted {
-		fmt.Println("✅ CA certificate is already trusted. No action needed.")
+	paths := catrust.ExistingCACertPaths()
+	if len(paths) == 0 {
+		fmt.Printf("No CA certificates found at %s — run rampart first to generate them.\n", catrust.DefaultCACertPath())
 		return
 	}
 
-	result := catrust.SetupTrust(certPath)
-	if result.Success {
-		fmt.Printf("✅ %s\n", result.Message)
-	} else {
-		fmt.Printf("❌ %s\n", result.Message)
-		fmt.Printf("\n%s", catrust.GetInstructions(certPath))
+	statuses, allTrusted := catrust.CheckTrustAll(paths)
+	for _, status := range statuses {
+		fmt.Printf("CA Certificate: %s\n", status.CertPath)
+		fmt.Printf("Platform: %s\n", status.Platform)
+		fmt.Printf("Trusted: %v\n", status.Trusted)
+		fmt.Printf("Status: %s\n\n", status.Message)
+	}
+
+	if allTrusted {
+		fmt.Println("✅ All CA certificates are already trusted. No action needed.")
+		return
+	}
+
+	results, _ := catrust.SetupTrustAll(paths)
+	for _, result := range results {
+		if result.Success {
+			fmt.Printf("✅ %s\n", result.Message)
+		} else {
+			fmt.Printf("❌ %s\n", result.Message)
+			fmt.Printf("\n%s", catrust.GetInstructions(catrust.DefaultCACertPath()))
+		}
 	}
 }
 
@@ -378,14 +389,23 @@ func runAutoStart(enable bool) error {
 
 // handleStatus handles the --status flag: show proxy status and trust status.
 func handleStatus() {
-	certPath := catrust.DefaultCACertPath()
-	trustStatus := catrust.CheckTrust(certPath)
+	paths := catrust.ExistingCACertPaths()
+	statuses, allTrusted := catrust.CheckTrustAll(paths)
 
 	fmt.Printf("AegisGate Rampart Status\n")
 	fmt.Printf("========================\n")
-	fmt.Printf("CA Certificate: %s\n", trustStatus.CertPath)
-	fmt.Printf("CA Trusted: %v\n", trustStatus.Trusted)
-	fmt.Printf("Platform: %s\n", trustStatus.Platform)
+	if len(paths) == 0 {
+		fmt.Printf("CA Certificate: none found (run rampart to generate)\n")
+	} else {
+		for i, trustStatus := range statuses {
+			fmt.Printf("CA Certificate [%d]: %s\n", i+1, trustStatus.CertPath)
+			fmt.Printf("CA Trusted [%d]: %v\n", i+1, trustStatus.Trusted)
+			fmt.Printf("Platform: %s\n", trustStatus.Platform)
+		}
+		if !allTrusted {
+			fmt.Printf("Trust incomplete — run 'rampart --trust' to install all CA certificates.\n")
+		}
+	}
 
 	pidFile := filepath.Join(getConfigDir(), "rampart.pid")
 	if running, pid := IsRunning(pidFile); running {

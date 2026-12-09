@@ -30,6 +30,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/securemem"
 	"golang.org/x/crypto/chacha20poly1305"
 	"golang.org/x/crypto/pbkdf2"
@@ -370,9 +371,12 @@ func splitLines(data []byte) [][]byte {
 
 // defaultAuditLogPath returns the default audit log path
 func defaultAuditLogPath() string {
-	// Import platform package for config dir
-	// This matches the unencrypted logger path
-	return filepath.Join(os.Getenv("HOME"), ".config", "aegisgate-rampart", "audit.log")
+	// P7 test-isolation fix: route through platform.ConfigDir(), which
+	// honors XDG_CONFIG_HOME (os.UserConfigDir) — the direct
+	// $HOME/.config join below ignored the XDG seam, so any test (or
+	// process) touching this path booted the REAL ~/.config tree.
+	// This matches the unencrypted logger path (internal/platform).
+	return filepath.Join(platform.ConfigDir(), "audit.log")
 }
 
 // GenerateRandomPassphrase generates a secure random passphrase

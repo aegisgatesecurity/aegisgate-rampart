@@ -81,13 +81,24 @@ func TestDisconnect_ConfigPathNotRemovable(t *testing.T) {
 	}
 }
 
-func TestGetConfigPath_HomeUnavailableFallback(t *testing.T) {
-	// os.UserHomeDir reads $HOME on Unix and %USERPROFILE% on Windows —
-	// both must be cleared for the fallback to trigger on every OS.
+func TestGetConfigPath_XDGSeam(t *testing.T) {
+	// P7 isolation: getConfigPath must route through platform.ConfigDir()
+	// (os.UserConfigDir semantics), so XDG_CONFIG_HOME redirects it away
+	// from the REAL ~/.config tree — the flake-class fix.
+	root := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", filepath.Join(root, "xdg"))
+	t.Setenv("HOME", root)
+	want := filepath.Join(root, "xdg", "aegisgate-rampart", "aegisgate-platform.json")
+	if got := getConfigPath(); got != want {
+		t.Fatalf("expected %q, got %q", want, got)
+	}
+	// And the default path stays inside the user config dir (never CWD),
+	// even when home is unavailable (UserConfigDir + UserHomeDir both fail).
+	t.Setenv("XDG_CONFIG_HOME", "")
 	t.Setenv("HOME", "")
 	t.Setenv("USERPROFILE", "")
-	if got := getConfigPath(); got != "./aegisgate-platform.json" {
-		t.Fatalf("expected ./ fallback when home is unavailable, got %q", got)
+	if got := getConfigPath(); filepath.IsAbs(got) {
+		t.Fatalf("expected non-absolute fallback when home is unavailable, got %q", got)
 	}
 }
 

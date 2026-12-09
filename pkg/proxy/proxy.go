@@ -37,6 +37,7 @@ import (
 	"os"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 	"unicode/utf8"
 
@@ -95,6 +96,13 @@ type Proxy struct {
 	// Platform forwarding
 	forwarder *platformforward.Forwarder
 
+	// P7 PQ-verify-ratio telemetry: atomic per-serve counts of MITM
+	// leafs by algorithm class (copied into ProxyStats in GetStats).
+	// Atomics because the getCert callback runs on the TLS handshake
+	// goroutine, outside p.mu.
+	leafMintsMLDSA     atomic.Int64
+	leafMintsClassical atomic.Int64
+
 	// Desktop notifications (daemon mode)
 	notifier notify.Notifier
 
@@ -129,6 +137,15 @@ type ProxyStats struct {
 	TotalLatencyMs int64   `json:"-"` // Sum of all detection latencies
 	LatencySamples int64   `json:"-"` // Number of latency samples
 	AvgLatencyMs   float64 `json:"avg_latency_ms,omitempty"`
+
+	// P7 PQ-verify-ratio telemetry (Phase 4 adaptive mint). One count
+	// per MITM leaf mint, split by the algorithm class actually served
+	// (the getCert callback in interceptHTTPS). mldsa_leaf_mints /
+	// classical_leaf_mints ratio is the signal gate G4 (flip the Rampart
+	// CA default to ML-DSA-only) is decided on — the pre-existing log
+	// line carried the same information but was not queryable.
+	LeafMintsMLDSA     int64 `json:"mldsa_leaf_mints"`
+	LeafMintsClassical int64 `json:"classical_leaf_mints"`
 }
 
 // New creates a new Proxy with the given configuration.
@@ -476,12 +493,29 @@ func (p *Proxy) Shutdown() {
 	}
 }
 
+// recordLeafMint counts one served MITM leaf by algorithm class (P7
+// PQ-verify-ratio telemetry). Split out from the getCert callback so
+// the counting itself is unit-testable without a full MITM handshake;
+// the callback runs on the TLS handshake goroutine, outside p.mu,
+// hence the atomics.
+func (p *Proxy) recordLeafMint(pq bool) {
+	if pq {
+		p.leafMintsMLDSA.Add(1)
+		return
+	}
+	p.leafMintsClassical.Add(1)
+}
+
 // GetStats returns current proxy statistics.
 func (p *Proxy) GetStats() ProxyStats {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
 	s := p.stats
 	s.Mode = p.cfg.Mode
+	// P7 telemetry: fold the atomic leaf-class counters into the stats
+	// snapshot (they live outside p.mu — see Proxy struct comment).
+	s.LeafMintsMLDSA = p.leafMintsMLDSA.Load()
+	s.LeafMintsClassical = p.leafMintsClassical.Load()
 	return s
 }
 
@@ -851,6 +885,11 @@ func (p *Proxy) interceptHTTPS(w http.ResponseWriter, r *http.Request) {
 		if mitmCert.Certificate.PublicKeyAlgorithm == x509.MLDSA {
 			algo = "ML-DSA-65"
 		}
+		// P7 telemetry: count the served leaf class (atomic; this
+		// callback runs outside p.mu). This is the queryable twin of
+		// the log line below — the PQ-verify ratio the G4 default-flip
+		// decision reads (surfaced via GetStats / HandleStatsAPI).
+		p.recordLeafMint(algo == "ML-DSA-65")
 		// Per-(host, algo-class) log line doubles as the compat telemetry
 		// that gate G4 (flip default to ML-DSA-only) will be decided on.
 		log.Printf("rampart: MITM leaf for %q served as %s (client mldsa-capable=%v)", host, algo, capable)

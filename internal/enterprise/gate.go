@@ -17,6 +17,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 )
 
 // Gate controls access to enterprise features.
@@ -203,11 +205,10 @@ func (g *Gate) saveConfig() error {
 }
 
 func getConfigPath() string {
-	homeDir, err := os.UserHomeDir()
-	if err != nil {
-		return "./aegisgate-platform.json"
-	}
-	return filepath.Join(homeDir, ".config", "aegisgate-rampart", "aegisgate-platform.json")
+	// P7 test-isolation fix: platform.ConfigDir() honors XDG_CONFIG_HOME
+	// (os.UserConfigDir); the raw os.UserHomeDir()+".config" join below
+	// ignored the seam and booted the REAL ~/.config tree in tests.
+	return filepath.Join(platform.ConfigDir(), "aegisgate-platform.json")
 }
 
 func testConnection(url, token string) error {

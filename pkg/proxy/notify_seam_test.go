@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/notify"
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/testconfig"
 )
 
 // fakeNotifier records the notifications the proxy would have delivered.
@@ -29,5 +30,10 @@ func (f *fakeNotifier) IsEnabled() bool                           { return true 
 
 func TestMain(m *testing.M) {
 	newNotifier = func(string) notify.Notifier { return &fakeNotifier{} }
+	// P7 config-dir isolation (flake class: tests booting the REAL
+	// ~/.config): redirect every config-path seam into a fresh temp
+	// tree BEFORE any test runs (see internal/testconfig). Tests that
+	// need specific values override with t.Setenv.
+	testconfig.Isolate()
 	os.Exit(m.Run())
 }

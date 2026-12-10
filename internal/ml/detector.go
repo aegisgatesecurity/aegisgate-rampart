@@ -209,6 +209,7 @@ func (td *ThreatDetector) DetectAll(variants []string) ThreatScore {
 		}
 	}
 
+	// Hygiene-sweep 2026-12-09 #16 (accepted idiom): unused-variable silencer, intentional.
 	_ = bestVariant
 	isThreat := bestScore >= td.config.Threshold
 
@@ -295,6 +296,7 @@ func (td *ThreatDetector) LoadModel(path string) error {
 	// The original loader body (integrity check + ONNX load) is preserved in
 	// git history for the retrain effort; it is deliberately absent here so
 	// no model can be loaded before the re-audit + retrain GO.
+	// Hygiene-sweep 2026-12-09 #16 (accepted idiom): unused-variable silencer, intentional.
 	_ = path
 	return fmt.Errorf("ML model loading is withdrawn pending retraining (see docs/ML-WITHDRAWN.md)")
 }

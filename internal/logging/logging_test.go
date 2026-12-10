@@ -15,6 +15,7 @@ func TestSeverityValues(t *testing.T) {
 		{SeverityMedium, "medium"},
 		{SeverityLow, "low"},
 		{SeverityInfo, "info"},
+		{SeverityDebug, "debug"},
 	}
 	for _, tt := range tests {
 		if string(tt.s) != tt.v {
@@ -51,7 +52,7 @@ func TestRecordWithTime(t *testing.T) {
 }
 
 func TestRecordAllSeverities(t *testing.T) {
-	severities := []Severity{SeverityCritical, SeverityHigh, SeverityMedium, SeverityLow, SeverityInfo}
+	severities := []Severity{SeverityCritical, SeverityHigh, SeverityMedium, SeverityLow, SeverityInfo, SeverityDebug}
 	for _, s := range severities {
 		Record(Event{Severity: s, Type: "test", Message: "testing severity"})
 	}

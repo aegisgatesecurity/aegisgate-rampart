@@ -40,6 +40,24 @@ var logUpdateCheckFailure = func(err error) {
 	})
 }
 
+// logNotificationDrop surfaces dropped desktop notifications (hygiene sweep
+// 2026-12-09 LOW #13, queue task 8a). Desktop notification failure is
+// best-effort by design — the available update is still discoverable through
+// other channels — so drops are logged at debug level, not medium. Tests swap
+// this seam to assert a dropped notification is surfaced, not silently discarded.
+var logNotificationDrop = func(err error) {
+	logging.Record(logging.Event{
+		Type:     "updater",
+		Severity: logging.SeverityDebug,
+		Message:  fmt.Sprintf("desktop notification dropped: %v", err),
+	})
+}
+
+// newNotifierFn builds the desktop notifier used by sendNotification. Seam so
+// tests can inject a fake notifier without touching a real OS notification
+// surface (notify.Notifier contract: no test may reach D-Bus/toast/AppleScript).
+var newNotifierFn = notify.New
+
 // defaultFailureLogInterval rate-limits surfaced update-check failures: at most
 // one log entry per window, no matter how short the check interval is.
 const defaultFailureLogInterval = time.Hour
@@ -220,12 +238,14 @@ func (c *Checker) sendNotification(info *UpdateInfo) {
 	message := fmt.Sprintf("Version %s is available (you have %s)\nClick to download", info.Version, info.Current)
 
 	// Use system notification
-	n := notify.New("")
-	_ = n.Send(notify.Notification{
+	n := newNotifierFn("")
+	if err := n.Send(notify.Notification{
 		Title:   title,
 		Body:    message,
 		Actions: []string{"Download: " + info.URL},
-	})
+	}); err != nil {
+		logNotificationDrop(err)
+	}
 }
 
 // UpdateInfo contains information about an available update

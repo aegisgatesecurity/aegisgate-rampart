@@ -135,7 +135,7 @@ func detectWithPatternsImpl(text string, patterns []compiledPattern, category st
 		return matches[i].Index < matches[j].Index
 	})
 
-	_ = time.Since(start) // available for future metrics
+	_ = time.Since(start) // Hygiene-sweep 2026-12-09 #16 (accepted idiom): unused result, available for future metrics.
 
 	return matches
 }

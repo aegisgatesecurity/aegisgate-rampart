@@ -21,6 +21,7 @@ const (
 	SeverityMedium   Severity = "medium"
 	SeverityLow      Severity = "low"
 	SeverityInfo     Severity = "info"
+	SeverityDebug    Severity = "debug" // Lowest level: best-effort notices (hygiene-sweep 2026-12-09 LOW #13)
 )
 
 // Event represents a security or log event.

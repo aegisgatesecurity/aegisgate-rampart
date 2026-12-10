@@ -105,6 +105,7 @@ func (h *MetricsHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
+	// Hygiene-sweep 2026-12-09 #14 (accepted idiom): HTTP encode error dropped by design.
 	_ = json.NewEncoder(w).Encode(resp)
 }
 
@@ -130,6 +131,7 @@ func RegisterMetricsRoute(mux *http.ServeMux, cm *CalibrationManager) {
 func writeMetricsError(w http.ResponseWriter, status int, message string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
+	// Hygiene-sweep 2026-12-09 #14 (accepted idiom): HTTP encode error dropped by design.
 	_ = json.NewEncoder(w).Encode(map[string]interface{}{
 		"error":   http.StatusText(status),
 		"message": message,

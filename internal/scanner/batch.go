@@ -120,10 +120,10 @@ func scanFile(path string) []Detection {
 			})
 		}
 
-		// Check for PII (SSN pattern)
-		// Simple SSN pattern check
-		// In production, use the full PII detector from internal/detectors
-		_ = strings.Contains(line, "-")
+		// PII/SSN detection is deliberately NOT performed here (hygiene sweep
+		// 2026-12-09 LOW #15): the dead `_ = strings.Contains(line, "-")`
+		// stub was removed — it computed a result that was discarded. Full PII
+		// detection lives in internal/detectors.
 	}
 
 	return detections

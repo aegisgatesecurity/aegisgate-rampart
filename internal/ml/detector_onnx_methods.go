@@ -128,7 +128,7 @@ func (td *ThreatDetector) loadModelONNX(path string) error {
 	outputData := make([]float32, 1)
 	outputTensor, err := onnxruntime.NewTensor[float32](outputShape, outputData)
 	if err != nil {
-		_ = inputTensor.Destroy()
+		_ = inputTensor.Destroy() // Hygiene-sweep 2026-12-09 #17 (accepted idiom): native cleanup error dropped by design.
 		return fmt.Errorf("create output tensor: %w", err)
 	}
 
@@ -141,13 +141,13 @@ func (td *ThreatDetector) loadModelONNX(path string) error {
 		nil,
 	)
 	if err != nil {
-		_ = inputTensor.Destroy()
-		_ = outputTensor.Destroy()
+		_ = inputTensor.Destroy()  // Hygiene-sweep 2026-12-09 #17 (accepted idiom): native cleanup error dropped by design.
+		_ = outputTensor.Destroy() // Hygiene-sweep 2026-12-09 #17 (accepted idiom): native cleanup error dropped by design.
 		return fmt.Errorf("create ONNX session: %w", err)
 	}
 
 	// Clean up previous session
-	_ = td.closeONNX()
+	_ = td.closeONNX() // Hygiene-sweep 2026-12-09 #17 (accepted idiom): native cleanup error dropped by design.
 
 	td.onnx.session = session
 	td.onnx.inputTensor = inputTensor

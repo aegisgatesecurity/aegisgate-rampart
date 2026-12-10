@@ -20,5 +20,5 @@ func isEnabledWindowsRegistry() bool {
 
 // ensureWindowsRunEntryCleared is a no-op on non-Windows platforms.
 func ensureWindowsRunEntryCleared(t interface{ Helper() }) {
-	_ = t
+	_ = t // Hygiene-sweep 2026-12-09 #16 (accepted idiom): unused-parameter silencer, intentional.
 }

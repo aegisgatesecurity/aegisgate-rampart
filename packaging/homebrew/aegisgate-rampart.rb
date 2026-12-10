@@ -4,8 +4,8 @@
 class AegisgateRampart < Formula
   desc "Local AI security proxy — intercept, detect, block"
   homepage "https://github.com/aegisgatesecurity/aegisgate-rampart"
-  url "https://github.com/aegisgatesecurity/aegisgate-rampart/archive/v0.11.2.tar.gz"
-  sha256 "34fa988ce4be941651a99fe2eb1968f8b05eb8caad75f1901f955568182f5dd4"  # Update with actual SHA256 of tarball
+  url "https://github.com/aegisgatesecurity/aegisgate-rampart/archive/v0.12.0.tar.gz"
+  sha256 "fbc4d386405faa98b11e432d5d57f527868c74a96559e41a79bf1971aaa9d48a"  # Update with actual SHA256 of tarball
   license "Apache-2.0"
 
   depends_on "go" => :build

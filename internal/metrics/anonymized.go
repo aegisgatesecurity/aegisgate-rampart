@@ -31,8 +31,22 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/logging"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/version"
 )
+
+// logMetricsSendFailure surfaces metrics delivery failures (hygiene sweep
+// MEDIUM #10). The injected send-func's error used to be discarded with
+// `_ = err`, and the unconditional early return made the endpoint fallback
+// below unreachable on the send-func path — metrics were silently lost.
+// Tests swap this seam to assert failures are surfaced.
+var logMetricsSendFailure = func(err error) {
+	logging.Record(logging.Event{
+		Type:     "metrics",
+		Severity: logging.SeverityMedium,
+		Message:  err.Error(),
+	})
+}
 
 const (
 	// DefaultMetricsEndpoint is the collection endpoint
@@ -245,8 +259,13 @@ func (c *Collector) sendBatchLocked() {
 
 	// Send (or use test function)
 	if c.sendFunc != nil {
-		_ = c.sendFunc(batch)
-		return
+		err := c.sendFunc(batch)
+		if err == nil {
+			return
+		}
+		// MEDIUM #10 fix: surface the send-func failure and fall through to
+		// the endpoint fallback below, so the batch is not silently lost.
+		logMetricsSendFailure(fmt.Errorf("metrics send-func failed, falling back to endpoint: %w", err))
 	}
 
 	// Send to endpoint

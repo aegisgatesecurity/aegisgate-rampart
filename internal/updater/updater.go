@@ -21,9 +21,33 @@ import (
 	"strings"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/logging"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/notify"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
 )
+
+// logUpdateCheckFailure surfaces update-check failures (hygiene sweep MEDIUM #9).
+// The Run loop used to discard every CheckForUpdates error with `_, _ =`, so a
+// permanently broken updater (network outage, GitHub API change, parse errors)
+// failed silently and forever without anyone noticing. Failures are now routed
+// through the internal logging shim, rate-limited so the loop cannot spam.
+// Tests swap this seam to assert failures are surfaced.
+var logUpdateCheckFailure = func(err error) {
+	logging.Record(logging.Event{
+		Type:     "updater",
+		Severity: logging.SeverityMedium,
+		Message:  err.Error(),
+	})
+}
+
+// defaultFailureLogInterval rate-limits surfaced update-check failures: at most
+// one log entry per window, no matter how short the check interval is.
+const defaultFailureLogInterval = time.Hour
+
+// getLatestReleaseFn fetches the latest release. Method-expression seam so
+// tests can exercise CheckForUpdates failure paths deterministically without
+// network access.
+var getLatestReleaseFn = (*Checker).getLatestRelease
 
 // GitHubRelease represents a GitHub release response
 type GitHubRelease struct {
@@ -43,6 +67,7 @@ type Checker struct {
 	checkInterval  time.Duration
 	lastCheck      time.Time
 	lastVersion    string
+	lastFailureLog time.Time
 }
 
 // New creates a new update checker
@@ -63,12 +88,15 @@ func (c *Checker) CheckForUpdates(ctx context.Context) (*UpdateInfo, error) {
 	}
 
 	// Get latest release from GitHub
-	release, err := c.getLatestRelease(ctx)
+	release, err := getLatestReleaseFn(c, ctx)
 	if err != nil {
 		return nil, fmt.Errorf("checking for updates: %w", err)
 	}
 
 	c.lastCheck = time.Now()
+	// A successful fetch clears the failure rate-limit window so the next
+	// failure is surfaced immediately again.
+	c.lastFailureLog = time.Time{}
 
 	// Parse version
 	latestVersion := strings.TrimPrefix(release.TagName, "v")
@@ -216,16 +244,41 @@ func (c *Checker) Run(ctx context.Context) {
 	defer ticker.Stop()
 
 	// Check immediately on start
-	_, _ = c.CheckForUpdates(ctx)
+	c.checkAndUpdate(ctx)
 
 	for {
 		select {
 		case <-ctx.Done():
 			return
 		case <-ticker.C:
-			_, _ = c.CheckForUpdates(ctx)
+			c.checkAndUpdate(ctx)
 		}
 	}
+}
+
+// checkAndUpdate performs one update check, surfacing failures through the
+// rate-limited failure logger instead of silently discarding them (MEDIUM #9).
+// A check that fails because the context was cancelled is not surfaced: that
+// is normal shutdown, not a broken updater.
+func (c *Checker) checkAndUpdate(ctx context.Context) {
+	if _, err := c.CheckForUpdates(ctx); err != nil {
+		if ctx.Err() != nil {
+			return
+		}
+		c.noteCheckFailure(err)
+	}
+}
+
+// noteCheckFailure logs an update-check failure, but at most once per
+// defaultFailureLogInterval window, so a permanently broken updater (no
+// network, GitHub API change) does not spam the log on every tick.
+func (c *Checker) noteCheckFailure(err error) {
+	now := time.Now()
+	if !c.lastFailureLog.IsZero() && now.Sub(c.lastFailureLog) < defaultFailureLogInterval {
+		return
+	}
+	c.lastFailureLog = now
+	logUpdateCheckFailure(err)
 }
 
 // SetNotifyEnabled enables or disables notifications

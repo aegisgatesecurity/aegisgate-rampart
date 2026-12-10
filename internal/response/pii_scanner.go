@@ -497,13 +497,16 @@ func ScanTextForPIIWithConfig(text string, patterns []string) ([]PIIMatch, error
 	return scanner.FindPII(text), nil
 }
 
-// ScanWithTimeout scans text with a timeout
+// ScanWithTimeout scans text with a timeout.
+//
+// The scanner goroutine runs synchronous regex matching (FindPII returns no
+// error), so the only failure mode surfaced here is context expiry/cancellation.
+// (Hygiene-sweep finding #12: a dead errChan select branch was removed 2026-12-10.)
 func ScanWithTimeout(ctx context.Context, text string, timeout time.Duration) ([]PIIMatch, error) {
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 
 	done := make(chan []PIIMatch, 1)
-	errChan := make(chan error, 1)
 
 	go func() {
 		scanner := NewPIIScanner()
@@ -516,7 +519,5 @@ func ScanWithTimeout(ctx context.Context, text string, timeout time.Duration) ([
 		return nil, ctx.Err()
 	case matches := <-done:
 		return matches, nil
-	case err := <-errChan:
-		return nil, err
 	}
 }

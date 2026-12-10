@@ -1,7 +1,7 @@
 %define debug_package %{nil}
 
 Name:           aegisgate-rampart
-Version:        %{?version_override}%{!?version_override:0.11.0}
+Version:        %{?version_override}%{!?version_override:0.12.0}
 Release:        1%{?dist}
 Summary:        Local AI security proxy for intercepting and detecting threats
 License:        Apache-2.0

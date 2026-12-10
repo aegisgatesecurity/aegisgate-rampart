@@ -155,9 +155,11 @@ func (el *EncryptedLogger) Log(e Entry) error {
 	// Check rotation
 	if el.logger.file != nil {
 		if info, err := el.logger.file.Stat(); err == nil && info.Size() > el.logger.maxSize {
+			// MEDIUM-6: keep the don't-block-detection design (a rotation
+			// failure never changes what Log returns), but surface the
+			// failure so rotation cannot silently stop.
 			if err := el.logger.rotate(); err != nil {
-				// Log rotation failed, but don't block the detection
-				_ = err
+				logDurabilityFailure(fmt.Errorf("encrypted audit log rotation failed, continuing with current file: %w", err))
 			}
 		}
 	}
@@ -202,9 +204,13 @@ func (el *EncryptedLogger) Log(e Entry) error {
 		return fmt.Errorf("write encrypted audit entry: %w", err)
 	}
 
-	// MEDIUM-16 FIX: sync to ensure durability of audit entries
-	if f, ok := el.logger.writer.(*os.File); ok {
-		_ = f.Sync()
+	// MEDIUM-16 FIX: sync to ensure durability of audit entries.
+	// MEDIUM-5: the sync error is now surfaced, not swallowed — the
+	// durability claim above is real. Log still returns nil: the entry
+	// was written, and failing the detection path over a durability
+	// degradation would contradict the don't-block-detection design.
+	if err := syncWriter(el.logger.writer); err != nil {
+		logDurabilityFailure(fmt.Errorf("encrypted audit log sync after write failed, entry may not be durable: %w", err))
 	}
 
 	return nil

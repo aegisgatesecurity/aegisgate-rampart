@@ -26,8 +26,49 @@ import (
 	"sync"
 	"time"
 
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/logging"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/detector"
+)
+
+// Durability failure surfacing (hygiene sweep MEDIUM #5-#8).
+//
+// Historically, audit-log durability failures — a failed f.Sync() after a
+// write, a failed rotation, and the Close/Truncate errors inside rotate() —
+// were swallowed with `_ = err`, so the "sync for durability" comment was a
+// claim nothing verified and rotation could silently stop. The logger keeps
+// its don't-block-detection design (these failures never change what Log
+// returns), but every swallowed error is now surfaced here so the failures
+// are visible instead of silent. Tests swap logDurabilityFailure to assert
+// each surfaced path (see durability_test.go).
+var logDurabilityFailure = func(err error) {
+	logging.Record(logging.Event{
+		Type:     "auditlog",
+		Severity: logging.SeverityHigh,
+		Message:  err.Error(),
+	})
+}
+
+// syncWriter flushes the audit-log writer to stable storage. The default
+// implementation syncs *os.File writers (the durability guarantee Log's
+// comment claims); tests swap it to exercise the sync-failure path
+// deterministically on every OS.
+var syncWriter = func(w io.Writer) error {
+	if f, ok := w.(*os.File); ok {
+		return f.Sync()
+	}
+	return nil
+}
+
+// Filesystem seams for the durability tests. rotate() goes through these
+// package-level vars so tests can exercise the rename-failure and
+// truncate-failure branches deterministically on every OS: every real
+// rename failure mode (target occupied by a directory, cross-device link)
+// also breaks the copyFile fallback, so the truncate branch is unreachable
+// through real filesystem state. Tests swap and restore them via t.Cleanup.
+var (
+	osRename   = os.Rename
+	osTruncate = os.Truncate
 )
 
 // Entry represents a single detection audit event.
@@ -129,10 +170,11 @@ func (l *Logger) Log(e Entry) error {
 	// Check rotation
 	if l.file != nil {
 		if info, err := l.file.Stat(); err == nil && info.Size() > l.maxSize {
+			// MEDIUM-6: keep the don't-block-detection design (a rotation
+			// failure never changes what Log returns), but surface the
+			// failure so rotation cannot silently stop.
 			if err := l.rotate(); err != nil {
-				// Log rotation failed, but don't block the detection
-				// Just continue writing to the current file
-				_ = err
+				logDurabilityFailure(fmt.Errorf("audit log rotation failed, continuing with current file: %w", err))
 			}
 		}
 	}
@@ -150,9 +192,12 @@ func (l *Logger) Log(e Entry) error {
 		return fmt.Errorf("write audit entry: %w", err)
 	}
 
-	// Flush to disk for durability
-	if f, ok := l.writer.(*os.File); ok {
-		_ = f.Sync()
+	// Flush to disk for durability. MEDIUM-5: the sync error is now
+	// surfaced, not swallowed — the durability claim is real. Log still
+	// returns nil: the entry was written, and failing the detection path
+	// over a durability degradation would contradict don't-block-detection.
+	if err := syncWriter(l.writer); err != nil {
+		logDurabilityFailure(fmt.Errorf("audit log sync after write failed, entry may not be durable: %w", err))
 	}
 
 	return nil
@@ -172,16 +217,25 @@ func (l *Logger) Close() error {
 // rotate moves the current log to a timestamped backup and opens a new file.
 func (l *Logger) rotate() error {
 	if l.file != nil {
-		_ = l.file.Close()
+		if err := l.file.Close(); err != nil {
+			// MEDIUM-7: rotation continues regardless (the file is
+			// renamed/replaced either way), but surface the failure.
+			logDurabilityFailure(fmt.Errorf("close audit log during rotation failed: %w", err))
+		}
 	}
 
 	rotated := l.path + "." + l.nowFunc().Format("20060102-150405")
-	if err := os.Rename(l.path, rotated); err != nil {
+	if err := osRename(l.path, rotated); err != nil {
 		// If rename fails (e.g., cross-device), try copy+delete
 		if err := copyFile(l.path, rotated); err != nil {
 			return fmt.Errorf("rotate audit log: %w", err)
 		}
-		_ = os.Truncate(l.path, 0)
+		if err := osTruncate(l.path, 0); err != nil {
+			// MEDIUM-8: the copy fallback preserved the data, but the
+			// original keeps its content — the next append may duplicate
+			// entries. Surface the failure instead of swallowing it.
+			logDurabilityFailure(fmt.Errorf("truncate audit log after copy-fallback rotation failed: %w", err))
+		}
 	}
 
 	f, err := os.OpenFile(l.path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600)

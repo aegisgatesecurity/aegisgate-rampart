@@ -254,7 +254,8 @@ func TestLogger_RotationFailureIsNonFatal(t *testing.T) {
 	}
 	defer os.RemoveAll(rotated) //nolint:errcheck
 	// Second Log exceeds maxSize → rotate fails (rename + copyFile both hit
-	// the directory). The rotation error is swallowed, but rotate() has
+	// the directory). The rotation error is surfaced via logDurabilityFailure
+	// (hygiene sweep MEDIUM #6) and rotation continues; rotate() has
 	// already closed the underlying file, so the subsequent write surfaces
 	// an error. That is the documented behavior: Log reports the write
 	// failure rather than panicking.

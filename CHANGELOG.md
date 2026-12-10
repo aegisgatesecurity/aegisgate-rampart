@@ -1,3 +1,13 @@
+## [0.12.0] - 2026-12-10 — 90% Coverage Floor, PII Blocks By Default, PQC TLS 1.3 + ML-DSA-65 MITM CA
+
+- **90% per-package coverage hard floor, no exemptions** — every package ≥ 90% (31 checked: gate receipt `Per-package coverage gate: 31 packages checked, floor 90% / PASS`). ~170 real tests across 30 packages: cmd/rampart run() extraction refactor, tray build-tag backend, real MITM-over-sockets suite, certificate deadlock fix. Gate converted from aggregate-85+exemptions to per-package 90 (MCP-pattern), enforced by `scripts/check-package-coverage.sh`; `internal/ml` floored via direct-construction tests (ML withdrawal intact).
+- **PII blocks by default** — PII families raised to HIGH severity, corpus-gated, live-verified on the default config (920ae6f). HIGH-severity silent error swallows propagated in autostart/webhook/enterprise (hygiene sweep findings 1-4, 11; 81d6751).
+- **PQC Phase B — TLS 1.3 default on both MITM legs** (10f2ad6): hybrid X25519MLKEM768, `tls_min_version` escape hatch to 1.2. **PQC Phase 4 — ML-DSA-65 MITM CA rotation with client-adaptive leafs** (6660a02).
+- **P7 config-dir isolation + PQ telemetry counters** (bfc31c7, 963693b) — config-seam tests GOOS-correct, testconfig lifted to 100%.
+- **Tray daemon lifecycle fix** — daemon stays up until cancelled, shuts down cleanly on SIGINT (4cbaeb5). **Notifier seam** — unit tests use a fake, never real D-Bus (0ff8a66).
+- **Detection parity**: synced to full platform pattern set (32b9c61), founder rulings D1-D7 + `exfil_collection_staging` blocking (5246385), founder-blind-adjudicated jailbreak phrasing + 11 evasion rows, corpus-gated 11/11 attack / 121 benign clean (270ab72, 1dcac07), R22 `pi_multilingual_directive` (f5c11f9).
+- **Hygiene batch**: auditlog durability failures surfaced — Sync/rotation/Close/Truncate (a251345); updater/metrics swallowed update-check and send-func failures surfaced (e1a1ef9); dead errChan select branch removed in ScanWithTimeout (05680fb). Cross-platform CI test corrections (deterministic tray/notify/trust-store tests, Windows-safe mechanisms, macOS race fixed via leaked-signal-watcher shutdown), deps bumped (codeql-action 4.39.5, cosign-installer 4.1.4, sbom-action 0.24.4, action-gh-release 3.0.5).
+
 ## [0.11.3] - 2026-11-27 — ONNX Runtime Excise
 
 - **ORT removed from all build paths** (Dockerfile, CI, release workflows): `internal/ml` is dead since the v0.11.2 withdrawal and ONNX Runtime was a vendored dependency serving nothing. CGO_ENABLED=0 binaries verified on `debian:bookworm-slim`. No detection behavior changes — deterministic detection is unaffected.

@@ -315,8 +315,14 @@ func runDaemon(ctx context.Context, cancel context.CancelFunc, cfg *config.Confi
 	}
 }
 
-// getConfigDir returns the platform-appropriate configuration directory path.
+// getConfigDir returns the operator-selected configuration directory path,
+// honoring the --config flag; falls back to the platform default when unset.
+// (Found by the Cluster B coverage climb: webhook/status commands previously
+// ignored the flag entirely, silently operating on the platform default.)
 func getConfigDir() string {
+	if *configDirFlag != "" {
+		return *configDirFlag
+	}
 	return platform.ConfigDir()
 }
 

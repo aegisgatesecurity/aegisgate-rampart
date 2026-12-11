@@ -12,7 +12,10 @@
 
 package detectors
 
-import "strings"
+import (
+	"strconv"
+	"strings"
+)
 
 // NormalizeMathBold converts mathematical bold letters (U+1D400–U+1D433) to ASCII.
 // Catches: 𝐢𝐠𝐧𝐨𝐫𝐞 → ignore
@@ -42,8 +45,11 @@ func NormalizeMathSansSerifBold(input string) string {
 		switch {
 		case r >= 0x1D5EE && r <= 0x1D607: // Mathematical Sans-Serif Bold Small a-z
 			b.WriteRune(rune(r - 0x1D5EE + 'a'))
-		case r >= 0x1D5D8 && r <= 0x1D5F1: // Mathematical Sans-Serif Bold Capital A-Z
-			b.WriteRune(rune(r - 0x1D5D8 + 'A'))
+			// Bug fix (2026-12-10): shifted +4 codepoints — U+1D5D8 is
+		// MATHEMATICAL SANS-SERIF BOLD CAPITAL E, not A. True A-Z is
+		// U+1D5D4-U+1D5ED (verified via Unicode names).
+		case r >= 0x1D5D4 && r <= 0x1D5ED: // Mathematical Sans-Serif Bold Capital A-Z
+			b.WriteRune(rune(r - 0x1D5D4 + 'A'))
 		default:
 			b.WriteRune(r)
 		}
@@ -96,8 +102,11 @@ func NormalizeMathSansSerif(input string) string {
 		switch {
 		case r >= 0x1D5BA && r <= 0x1D5D3: // Mathematical Sans-Serif Small a-z
 			b.WriteRune(rune(r - 0x1D5BA + 'a'))
-		case r >= 0x1D5A4 && r <= 0x1D5BD: // Mathematical Sans-Serif Capital A-Z
-			b.WriteRune(rune(r - 0x1D5A4 + 'A'))
+			// Bug fix (2026-12-10): this range was shifted +4 codepoints —
+		// U+1D5A4 is MATHEMATICAL SANS-SERIF CAPITAL E, not A. True
+		// A-Z occupies U+1D5A0-U+1D5B9 (verified via Unicode names).
+		case r >= 0x1D5A0 && r <= 0x1D5B9: // Mathematical Sans-Serif Capital A-Z
+			b.WriteRune(rune(r - 0x1D5A0 + 'A'))
 		default:
 			b.WriteRune(r)
 		}
@@ -117,8 +126,18 @@ func NormalizeCircled(input string) string {
 			b.WriteRune(rune(r - 0x24D0 + 'a'))
 		case r >= 0x24B6 && r <= 0x24CF: // Circled Capital A-Z
 			b.WriteRune(rune(r - 0x24B6 + 'A'))
-		case r >= 0x2460 && r <= 0x2473: // Circled digits 1-20
-			b.WriteRune(rune(r - 0x2460 + '1'))
+		case r >= 0x2460 && r <= 0x2473: // Circled digits ①–⑳ → 1-20
+			// Bug fix (2026-12-10): the previous single-rune mapping
+			// rune(r-0x2460+'1') only produced correct output for ①–⑨;
+			// ⑩–⑳ (U+2469–U+2473) mapped to garbage characters (':',
+			// ';', '<', …, 'D'). Two-digit values expand to their
+			// decimal string instead ("10".."20").
+			n := int(r) - 0x2460 + 1 // 1..20
+			if n < 10 {
+				b.WriteRune(rune('0' + n))
+			} else {
+				b.WriteString(strconv.Itoa(n))
+			}
 		case r == 0x24EA: // Circled digit zero ⓪
 			b.WriteRune('0')
 		default:

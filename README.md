@@ -12,9 +12,9 @@ HTTPS MITM proxy · 630 regex patterns · Monitor & Block modes · Zero telemetr
 **Found AegisGate useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-rampart) ⭐ — it helps other teams discover AI security tooling.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-v0.12.0-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.0)
+[![Version](https://img.shields.io/badge/version-v0.12.1-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.1)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml)
-[![Coverage](https://img.shields.io/badge/coverage-95.1%25%20mean%20%7C%20all%20%E2%89%A590%25-brightgreen.svg)](#test-coverage)
+[![Coverage](https://img.shields.io/badge/coverage-95.2%25%20mean%20%7C%20all%20%E2%89%A590%25-brightgreen.svg)](#test-coverage)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml)
 [![Tests](https://img.shields.io/badge/tests-161%20files%20%7C%202%2C014%20funcs%20%7C%2031%20pkgs-blue.svg)](#test-coverage)
 [![Load Tests](https://img.shields.io/badge/load%20tests-7%20k6%20scenarios-success.svg)](#load-testing)
@@ -60,10 +60,10 @@ Every headline number below is anchored to the code or a tagged release:
 
 | Claim | Where the receipt lives |
 |-------|------------------------|
-| **v0.12.0** | [Tagged release](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.0); `internal/version/version.go` |
+| **v0.12.1** | [Tagged release](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.1); `internal/version/version.go` |
 | **630 regex patterns** — full parity with Platform and Scanner | `internal/detectors/` (23 pattern files); parity test in `internal/detectors/parity_test.go` |
-| **161 test files · 33 packages · 2,014 test functions** | `go test ./... -race` — all passing |
-| **90% per-package coverage hard floor — no exemptions** | `scripts/check-package-coverage.sh` (wired into CI): every one of the 31 packages with statements is ≥90%; mean 95.1% |
+| **163 test files · 33 packages · 2,027 test functions** | `go test ./... -race` — all passing |
+| **90% per-package coverage hard floor — no exemptions** | `scripts/check-package-coverage.sh` (wired into CI): every one of the 31 packages with statements is ≥90%; mean 95.2% |
 | **7 k6 load scenarios, 0.0000% crash rate** | `tests/load/k6/` — 7 scenario files, run-all harness |
 | **27 AI API endpoints across 10 providers** | `pkg/config/config.go` — 27 domain entries |
 | **Deterministic detection only** | ML withdrawn 2026-11-23 — no model ships in the binary |
@@ -144,7 +144,7 @@ CGO_ENABLED=0 go build -o bin/rampart ./cmd/rampart
 ```bash
 docker run -d \
   -p 8080:8080 \
-  ghcr.io/aegisgatesecurity/aegisgate-rampart:v0.12.0
+  ghcr.io/aegisgatesecurity/aegisgate-rampart:v0.12.1
 ```
 
 <details>
@@ -285,8 +285,8 @@ Rampart scans every request and response body with **630 regex patterns** — th
 
 | Editor | Plugin | Type | Status |
 |--------|--------|------|--------|
-| **JetBrains** (IntelliJ, PyCharm, etc.) | [aegisgate-rampart-jetbrains](https://github.com/aegisgatesecurity/aegisgate-rampart-jetbrains) | Native plugin | ✅ published (talks to a Rampart core v0.12.0 proxy) |
-| **VS Code** | [aegisgate-rampart-ext](https://github.com/aegisgatesecurity/aegisgate-rampart-ext) | Extension | ✅ published (talks to a Rampart core v0.12.0 proxy) |
+| **JetBrains** (IntelliJ, PyCharm, etc.) | [aegisgate-rampart-jetbrains](https://github.com/aegisgatesecurity/aegisgate-rampart-jetbrains) | Native plugin | ✅ published (talks to a Rampart core v0.12.1 proxy) |
+| **VS Code** | [aegisgate-rampart-ext](https://github.com/aegisgatesecurity/aegisgate-rampart-ext) | Extension | ✅ published (talks to a Rampart core v0.12.1 proxy) |
 | **Any editor** | LSP server (`rampart-lsp`) | Language Server Protocol | ✅ built from Rampart core |
 
 ## Platform Support

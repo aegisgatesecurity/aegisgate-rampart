@@ -57,11 +57,22 @@ func wantConfigDir(t *testing.T) string {
 	return "aegisgate-rampart"
 }
 
+// withConfigDir points the package-global configDirFlag at dir for the
+// duration of the test and restores it after. XDG_CONFIG_HOME only isolates
+// the default path on linux; Windows (AppData) and macOS partially ignore it,
+// so tests MUST pin the flag itself or they load/create real runner state.
+func withConfigDir(t *testing.T, dir string) {
+	t.Helper()
+	saved := *configDirFlag
+	*configDirFlag = dir
+	t.Cleanup(func() { *configDirFlag = saved })
+}
 func TestClusterB_RunWebhookRemoveSaveError(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
 	dir := filepath.Join(tmp, wantConfigDir(t))
+	withConfigDir(t, dir)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -116,6 +127,7 @@ func TestClusterB_HandleStatusRunningBranch(t *testing.T) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
+	withConfigDir(t, dir)
 	pidData := []byte(strconv.Itoa(os.Getpid()))
 	if err := os.WriteFile(filepath.Join(dir, "rampart.pid"), pidData, 0o644); err != nil {
 		t.Fatalf("write pid file: %v", err)
@@ -145,6 +157,7 @@ func TestClusterB_RunProxyInvalidConfigError(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
 	dir := filepath.Join(tmp, wantConfigDir(t))
+	withConfigDir(t, dir)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}

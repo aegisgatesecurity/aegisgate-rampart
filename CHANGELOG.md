@@ -1,3 +1,13 @@
+## [0.12.1] - 2026-12-11 — Unicode Math-Normalization Detection-Evasion Fixes, Go 1.27.5 CVE Chain
+
+- **Unicode math-normalization detection-evasion fixes** (54f8895) — three real range bugs in the detectors package found by new assertion tests: `NormalizeCircled` mapped circled digits 10-20 (U+2469-U+2473) through the single-rune formula to garbage (`:`, `;`, `<`, `=`, `>`, `?`, `@`, `A`-`D`) — two-digit values now expand to decimal strings ("10".."20"); `NormalizeMathSansSerif` and `NormalizeMathSansSerifBold` capital ranges were shifted +4 codepoints (U+1D5A4 is SANS-SERIF CAPITAL E, not A) — corrected to the true A-Z blocks U+1D5A0-U+1D5B9 and U+1D5D4-U+1D5ED, verified against Unicode names. New tests: `unicode_normalize_test.go` (all math-block functions, full block round-trips, evasion payloads, boundary runes) and `normalize_logic_test.go`.
+- **Go 1.27.4 → 1.27.5 CVE chain** (6cce59b, 7b707fd) — GO-2026-7051 (net/http) and GO-2026-7052 (http2), both flagged by govulncheck and fixed in go1.27.5; workflow Go-version pins bumped to 1.27.5 (runners ship 1.27.4 with GOTOOLCHAIN=local).
+- **Hygiene LOW batch** (fa2922c) — updater notification drops surfaced via `logNotificationDrop` hook (debug level, best-effort by design) instead of `_ =` discard; dead `_ = strings.Contains` expression removed from scanner batch (sweep finding #15); acceptance-citation comments at sweep findings #14/#16/#17.
+- **Post-release badge pass for v0.12.0** (4f5dc1e) — coverage measured 95.1% mean across 31 packages (min 90.4%), 161 test files / 2,014 test functions recounted live; homebrew formula updated to v0.12.0 (2adcc35).
+- **Homebrew formula updated to v0.12.1** (this release) — tarball URL + SHA-256 for the v0.12.1 tag.
+
+Gate: `CGO_ENABLED=0 go test -count=1 -cover ./...` green; per-package coverage gate: 31 packages checked, floor 90%, PASS; gofmt and go vet clean. 6 commits since v0.12.0.
+
 ## [0.12.0] - 2026-12-10 — 90% Coverage Floor, PII Blocks By Default, PQC TLS 1.3 + ML-DSA-65 MITM CA
 
 - **90% per-package coverage hard floor, no exemptions** — every package ≥ 90% (31 checked: gate receipt `Per-package coverage gate: 31 packages checked, floor 90% / PASS`). ~170 real tests across 30 packages: cmd/rampart run() extraction refactor, tray build-tag backend, real MITM-over-sockets suite, certificate deadlock fix. Gate converted from aggregate-85+exemptions to per-package 90 (MCP-pattern), enforced by `scripts/check-package-coverage.sh`; `internal/ml` floored via direct-construction tests (ML withdrawal intact).

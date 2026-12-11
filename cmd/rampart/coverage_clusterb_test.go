@@ -8,9 +8,11 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestClusterB_ProcessExistsUnknownPid(t *testing.T) {
@@ -43,11 +45,23 @@ func TestClusterB_RunWebhookRemoveMissingID(t *testing.T) {
 	}
 }
 
+// wantConfigDir returns the platform-correct config directory name under an
+// XDG root. On Windows, platform.ConfigDir appends the title-cased
+// "AegisGate Rampart" (internal/platform/paths_windows.go); everywhere else
+// it is lowercase. Tests must derive this from the platform, never assume.
+func wantConfigDir(t *testing.T) string {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		return "AegisGate Rampart"
+	}
+	return "aegisgate-rampart"
+}
+
 func TestClusterB_RunWebhookRemoveSaveError(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
-	dir := filepath.Join(tmp, "aegisgate-rampart")
+	dir := filepath.Join(tmp, wantConfigDir(t))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -98,7 +112,7 @@ func TestClusterB_HandleStatusRunningBranch(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
-	dir := filepath.Join(tmp, "aegisgate-rampart")
+	dir := filepath.Join(tmp, wantConfigDir(t))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -130,7 +144,7 @@ func TestClusterB_RunProxyInvalidConfigError(t *testing.T) {
 	tmp := t.TempDir()
 	t.Setenv("XDG_CONFIG_HOME", tmp)
 
-	dir := filepath.Join(tmp, "aegisgate-rampart")
+	dir := filepath.Join(tmp, wantConfigDir(t))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatalf("MkdirAll: %v", err)
 	}
@@ -138,9 +152,19 @@ func TestClusterB_RunProxyInvalidConfigError(t *testing.T) {
 		t.Fatalf("write config fixture: %v", err)
 	}
 
-	err := runProxy()
-	if err == nil || !strings.Contains(err.Error(), "loading config") {
-		t.Fatalf("runProxy() error = %v, want a loading-config error", err)
+	// runProxy must fail fast with a loading-config error. Some CI platforms
+	// previously hung the full package budget here, so guard the call with a
+	// hard timeout and fail deterministically instead of blocking the leg.
+	type res struct{ err error }
+	done := make(chan res, 1)
+	go func() { done <- res{runProxy()} }()
+	select {
+	case r := <-done:
+		if r.err == nil || !strings.Contains(r.err.Error(), "loading config") {
+			t.Fatalf("runProxy() error = %v, want a loading-config error", r.err)
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatal("runProxy() did not return within 10s on invalid config")
 	}
 }
 

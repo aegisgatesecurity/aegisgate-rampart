@@ -35,6 +35,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -50,6 +51,7 @@ import (
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/notify"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platform"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/platformforward"
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/response"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/detector"
 	"golang.org/x/time/rate"
@@ -66,6 +68,12 @@ const (
 // substitute a fake so no test ever reaches a real OS notification surface
 // (D-Bus, toast, AppleScript).
 var newNotifier = notify.New
+
+// newRedactContext supplies the context bounding a single redaction pass on
+// a delivered response body. Package-level seam (same pattern as
+// newNotifier): tests substitute an already-cancelled context to prove the
+// fail-closed path (redaction error → block, never an unredacted pass).
+var newRedactContext = func() context.Context { return context.Background() }
 
 // Proxy is the local HTTPS interception proxy.
 type Proxy struct {
@@ -93,6 +101,10 @@ type Proxy struct {
 	// Anonymized metrics
 	metricsCollector *metrics.Collector
 
+	// Response Redactor (BlockResponse == "redact" mode): applied to the
+	// delivered body when response detections would otherwise block.
+	redactor *response.Redactor
+
 	// Platform forwarding
 	forwarder *platformforward.Forwarder
 
@@ -119,14 +131,19 @@ type Proxy struct {
 
 // ProxyStats tracks interception statistics.
 type ProxyStats struct {
-	TotalRequests   int64     `json:"total_requests"`
-	Intercepted     int64     `json:"intercepted"`
-	PassedThrough   int64     `json:"passed_through"`
-	Detections      int64     `json:"detections"`
-	BlockedRequests int64     `json:"blocked_requests"`
-	MLDetections    int64     `json:"ml_detections"`
-	Mode            string    `json:"mode"`
-	StartTime       time.Time `json:"start_time"`
+	TotalRequests   int64 `json:"total_requests"`
+	Intercepted     int64 `json:"intercepted"`
+	PassedThrough   int64 `json:"passed_through"`
+	Detections      int64 `json:"detections"`
+	BlockedRequests int64 `json:"blocked_requests"`
+	// RedactedResponses counts responses delivered under BlockResponse
+	// "redact" mode (redacted + X-Rampart-Redacted: true). Deliberately
+	// separate from BlockedRequests: a redacted delivery is a degraded
+	// answer, not a lost request.
+	RedactedResponses int64     `json:"redacted_responses"`
+	MLDetections      int64     `json:"ml_detections"`
+	Mode              string    `json:"mode"`
+	StartTime         time.Time `json:"start_time"`
 
 	// Detection breakdown by category (for Lens integration)
 	CategoryCounts    map[string]int64 `json:"category_counts,omitempty"`
@@ -200,6 +217,9 @@ func New(cfg *config.Config) (*Proxy, error) {
 		return nil, fmt.Errorf("initializing detector: %w", err)
 	}
 	p.detector = det
+
+	// Response Redactor for BlockResponse == "redact" mode (opt-in).
+	p.redactor = response.NewRedactor()
 
 	// Initialize multi-turn conversation tracking with benign context detection.
 	// This provides conversation-level awareness for:
@@ -1012,6 +1032,27 @@ func (p *Proxy) interceptHTTPS(w http.ResponseWriter, r *http.Request) {
 		if result != nil && result.TotalDetections > 0 && p.cfg.Block.BlockResponse != "request" {
 			respContent := extractContentFromBody(respBody)
 			if shouldBlock, reason := p.shouldBlock(result, respContent); shouldBlock {
+				// OPT-IN BlockResponse "redact": degrade the response
+				// instead of dropping it. FP-COST DOCTRINE: a redaction
+				// false positive = degraded answer (cheap); a block false
+				// positive = lost answer (expensive). FAIL-CLOSED: any
+				// redaction error falls through to the block below —
+				// never an unredacted pass.
+				if p.cfg.Block.BlockResponse == "redact" {
+					if redacted, rerr := p.redactResponseBody(newRedactContext(), respBody); rerr == nil {
+						p.mu.Lock()
+						p.stats.RedactedResponses++
+						p.mu.Unlock()
+						resp.Header.Set("X-Rampart-Redacted", "true")
+						resp.Body = io.NopCloser(strings.NewReader(string(redacted)))
+						resp.ContentLength = int64(len(redacted))
+						resp.Header.Del("Content-Length")
+						_ = resp.Write(tlsConn)
+						return
+					} else {
+						log.Printf("rampart: response redaction failed, blocking (fail-closed): %v", rerr)
+					}
+				}
 				p.mu.Lock()
 				p.stats.BlockedRequests++
 				p.mu.Unlock()
@@ -1106,6 +1147,31 @@ func (p *Proxy) handleHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 			respContent := extractContentFromBody(respBody)
 			if shouldBlock, reason := p.shouldBlock(result, respContent); shouldBlock {
+				// OPT-IN BlockResponse "redact": degrade the response
+				// instead of dropping it. FP-COST DOCTRINE: a redaction
+				// false positive = degraded answer (cheap); a block false
+				// positive = lost answer (expensive). FAIL-CLOSED: any
+				// redaction error falls through to p.blockResponse below —
+				// never an unredacted pass.
+				if p.cfg.Block.BlockResponse == "redact" {
+					if redacted, rerr := p.redactResponseBody(newRedactContext(), respBody); rerr == nil {
+						p.mu.Lock()
+						p.stats.RedactedResponses++
+						p.mu.Unlock()
+						for k, vv := range resp.Header {
+							for _, v := range vv {
+								w.Header().Add(k, v)
+							}
+						}
+						w.Header().Set("X-Rampart-Redacted", "true")
+						w.Header().Set("Content-Length", strconv.Itoa(len(redacted)))
+						w.WriteHeader(resp.StatusCode)
+						_, _ = w.Write(redacted)
+						return
+					} else {
+						log.Printf("rampart: response redaction failed, blocking (fail-closed): %v", rerr)
+					}
+				}
 				p.blockResponse(w, "response", host, r.URL.Path, result, reason)
 				return
 			}
@@ -1121,6 +1187,32 @@ copyResponse:
 	}
 	w.WriteHeader(resp.StatusCode)
 	_, _ = w.Write(respBody)
+}
+
+// redactResponseBody applies the Redactor to a delivered response body for
+// BlockResponse "redact" mode.
+//
+// FP-COST DOCTRINE: a redaction false positive costs the user a degraded
+// answer (a [REDACTED] placeholder where benign text stood), which is
+// strictly cheaper than a block false positive, which costs the user the
+// entire answer. That asymmetry is why "redact" mode trades a would-be
+// block for a redacted delivery.
+//
+// FAIL-CLOSED: any error — malformed body (invalid UTF-8), redaction
+// deadline/cancel, or an unexpected scanner result — returns an error and
+// the caller MUST block. Unredacted content is never delivered.
+func (p *Proxy) redactResponseBody(ctx context.Context, body []byte) ([]byte, error) {
+	if !utf8.Valid(body) {
+		return nil, fmt.Errorf("malformed response body (invalid UTF-8)")
+	}
+	redacted, err := p.redactor.RedactBatchWithContext(ctx, []string{string(body)})
+	if err != nil {
+		return nil, fmt.Errorf("redaction pass: %w", err)
+	}
+	if len(redacted) != 1 {
+		return nil, fmt.Errorf("unexpected redaction result count %d", len(redacted))
+	}
+	return []byte(redacted[0]), nil
 }
 
 // shouldBlock determines if a detection result should be blocked based on

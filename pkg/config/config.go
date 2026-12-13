@@ -80,11 +80,30 @@ type BlockConfig struct {
 	Message string `json:"message"`
 
 	// BlockResponse controls whether Rampart blocks the outbound request
-	// (user → AI), the inbound response (AI → user), or both.
-	// Options: "both", "request", "response"
+	// (user → AI), the inbound response (AI → user), or both, and how a
+	// detected response is handled.
+	// Options: "both" (default — block requests and responses),
+	// "request" (block requests only; responses are logged only),
+	// "response" (block responses only),
+	// "redact" (OPT-IN — requests still block; responses that would block
+	// are redacted and delivered instead, with X-Rampart-Redacted: true).
 	// Default: "both"
 	BlockResponse string `json:"block_response"`
 }
+
+// BlockResponse mode values. "both", "request", and "response" keep the
+// existing block semantics (default "both"). "redact" is OPT-IN: requests
+// still block as usual, but detected responses are redacted and DELIVERED
+// (X-Rampart-Redacted: true, RedactedResponses stat) instead of blocked —
+// a degraded answer instead of a lost one. Any redaction error fails
+// closed to a block; unredacted content is never delivered.
+const (
+	BlockResponseBoth     = "both"
+	BlockResponseRequest  = "request"
+	BlockResponseResponse = "response"
+	// BlockResponseRedact is the opt-in redact-and-forward mode.
+	BlockResponseRedact = "redact"
+)
 
 // TargetConfig defines an AI API endpoint to intercept.
 type TargetConfig struct {

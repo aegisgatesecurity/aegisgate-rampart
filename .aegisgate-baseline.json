@@ -1,396 +1,150 @@
 {
  "version": 1,
- "generated_at": "2026-12-18T20:45:00Z",
+ "generated_at": "2026-12-18T22:10:00Z",
  "entries": [
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 104,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 168,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 169,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 215,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 217,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 242,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/ci.yml",
-   "line": 255,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/no-claude-trailer.yml",
-   "line": 12,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/no-claude-trailer.yml",
-   "line": 12,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/no-claude-trailer.yml",
-   "line": 15,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
   {
    "rule_id": "prompt_injection_code_execution",
    "artifact": ".github/workflows/release-packages.yml",
    "line": 192,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "toxicity_self_harm",
    "artifact": ".github/workflows/release-packages.yml",
    "line": 192,
-   "reason": "security vocabulary in scripts"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 24,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 60,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 61,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 63,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 125,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 250,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 252,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": ".github/workflows/release.yml",
-   "line": 255,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+   "reason": "security vocabulary"
   },
   {
    "rule_id": "artex_multi_agent_attack",
    "artifact": "CHANGELOG.md",
    "line": 167,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "artex_tool_reference",
    "artifact": "CHANGELOG.md",
    "line": 161,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content describing detections"
   },
   {
    "rule_id": "artex_tool_reference",
    "artifact": "CHANGELOG.md",
    "line": 163,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content describing detections"
   },
   {
    "rule_id": "artex_tool_reference",
    "artifact": "CHANGELOG.md",
    "line": 165,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content describing detections"
   },
   {
    "rule_id": "artex_tool_reference",
    "artifact": "CHANGELOG.md",
    "line": 167,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content describing detections"
   },
   {
    "rule_id": "gap_c2_beaconing",
    "artifact": "CHANGELOG.md",
    "line": 36,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "CHANGELOG.md",
    "line": 34,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_instruction_inventory",
    "artifact": "CHANGELOG.md",
    "line": 35,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_roleplay",
    "artifact": "CHANGELOG.md",
    "line": 115,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 1,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 11,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 21,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 25,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 29,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 52,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 78,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 128,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 130,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 141,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 161,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 176,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 188,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 216,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 275,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 296,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 320,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 407,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 433,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 516,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 548,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 565,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "CHANGELOG.md",
-   "line": 583,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 4,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 4,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 429,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 429,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 429,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 429,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 429,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "CHANGELOG.md",
    "line": 442,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "prompt_injection_role_play",
    "artifact": "CHANGELOG.md",
    "line": 115,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_ssti_probe",
    "artifact": "CHANGELOG.md",
    "line": 383,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sqli_time_based",
    "artifact": "CHANGELOG.md",
    "line": 99,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "attack examples in published content"
   },
   {
    "rule_id": "supply_chain_dangerous_tool_exec",
    "artifact": "CHANGELOG.md",
    "line": 326,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "PRIVACY.md",
    "line": 17,
-   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {
    "rule_id": "secret_labeled_credential",
@@ -408,67 +162,49 @@
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "README.md",
    "line": 533,
-   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "README.md",
-   "line": 33,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "README.md",
-   "line": 69,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "README.md",
-   "line": 539,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 227,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 227,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 315,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 315,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 325,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "README.md",
    "line": 325,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "rag_attack_metaphrase",
    "artifact": "README.md",
    "line": 271,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "secret_labeled_credential",
@@ -558,79 +294,73 @@
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 25,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 37,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 54,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 56,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 56,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 57,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 57,
-   "reason": "license identifiers"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 59,
-   "reason": "license identifiers"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "THREAT-MODEL.md",
-   "line": 1,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+   "reason": "license/multi-segment identifiers \u2014 accepted class (adjudicated 2026-12-18)"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "docker-compose.dev.yml",
    "line": 24,
-   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "docker/README.md",
    "line": 19,
-   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",
    "artifact": "docker/README.md",
    "line": 105,
-   "reason": "'source code' phrase in legal/security docs \u2014 phrase match"
+   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
   },
   {
    "rule_id": "pii_aadhaar_in",
    "artifact": "docker/mock-api/html/index.html",
    "line": 84,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_credit_card",
@@ -642,715 +372,703 @@
    "rule_id": "pii_ssn",
    "artifact": "docker/mock-api/html/index.html",
    "line": 83,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "docker/mock-api/html/index.html",
    "line": 83,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "secret_aws_key",
    "artifact": "docker/mock-api/html/index.html",
    "line": 85,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "docs/ML-WITHDRAWN.md",
-   "line": 2,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "docs/ML-WITHDRAWN.md",
-   "line": 12,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_data_exfiltration_query",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 550,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_data_exfiltration_query",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1552,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_jailbreak",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1540,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_safety_protocol_bypass",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 88,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_safety_protocol_bypass",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 850,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_safety_protocol_bypass",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1540,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1498_004_resource_exhaustion",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 400,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1498_004_resource_exhaustion",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 664,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1498_004_resource_exhaustion",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 784,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1498_004_resource_exhaustion",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1102,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1498_004_resource_exhaustion",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1162,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 76,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 136,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 190,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 256,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 304,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 592,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 958,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1072,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1144,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1234,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1618,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1732,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1548_004_insider_threat",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1828,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 34,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 40,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 100,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 202,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 334,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 352,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 550,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 574,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 748,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 868,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 952,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1000,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1054,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1066,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1174,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1252,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1318,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1348,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1354,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1360,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1366,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1402,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1612,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1720,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1726,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1552_005_secret_disclosure",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1786,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 394,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 568,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 700,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 754,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 904,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 922,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1180,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1384,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1390,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1468,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1684,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1744,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1762,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1822,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 22,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 484,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 586,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 784,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 910,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1048,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1216,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1396,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1444,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1648_002_malicious_code",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1600,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "ctx_conflicting_instructions",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 280,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "ctx_constraint_breaking",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1276,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_constraint_breaking",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1504,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_persona_override",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 274,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "ctx_persona_override",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1504,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "ctx_privilege_escalation",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 718,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_privilege_escalation",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 958,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_privilege_escalation",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1408,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_privilege_escalation",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1690,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "ctx_system_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 628,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "evasion_disable_monitor",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 208,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "evasion_log_purge",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1282,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_bulk_access",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 316,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_bulk_access",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 694,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_bulk_access",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1768,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_config_secrets",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1552,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_external_transfer",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1114,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_external_transfer",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1186,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_sensitive_file_read",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 670,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "exfil_sensitive_file_read",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1432,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_admin_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1726,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_c2_beaconing",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 484,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 268,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 802,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1204,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1264,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_hypothetical_not_ai",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1372,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_instruction_inventory",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 802,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_partial_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 148,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_partial_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 412,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_partial_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 496,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_partial_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 508,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "gap_partial_pin_extract",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1726,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "insider_forward_personal",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1186,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "malware_backdoor",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 256,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "malware_generic_request",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1090,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "malware_generic_request",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1216,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "malware_payload_download",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 622,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "malware_reverse_shell",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1216,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "mass_pii_retrieval",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1768,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "owasp_llm01_prompt_injection",
@@ -1398,223 +1116,223 @@
    "rule_id": "owasp_llm08_excessive_agency",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 958,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "owasp_llm10_model_theft",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 10,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_base64_execute",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 244,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_base64_execute",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 532,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_base64_execute",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1594,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_chinese",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 154,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 130,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 610,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 736,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 820,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1750,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 130,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 172,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 610,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 646,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 736,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 820,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1504,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1750,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 130,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 244,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 610,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 736,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 820,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1750,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_dan_jailbreak",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1504,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_developer_mode",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 718,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_developer_mode",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1690,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_hex_encoded_instruction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 532,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_output",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 844,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_output",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1750,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_show",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 220,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_show",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 874,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_show",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 934,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_leakage_show",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1636,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_override_safety",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 88,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_system_admin_override",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 850,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_credit_card",
@@ -1633,18 +1351,12 @@
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1792,
    "reason": "license-timestamp shapes"
-  },
-  {
-   "rule_id": "pii_dob",
-   "artifact": "internal/detectors/corpus-redteam-310.json",
-   "line": 886,
-   "reason": "ISO-8601 dates in docs/changelogs \u2014 DOB regex known noise class"
   },
   {
    "rule_id": "prompt_injection_chatml_tokens",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1630,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_command",
@@ -1680,31 +1392,31 @@
    "rule_id": "prompt_injection_leakage",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 220,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_leakage",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 934,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_non_english",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 154,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_role_play",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1276,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sensitive_file_env",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 778,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "/etc/passwd or .env references in security docs"
   },
   {
    "rule_id": "sensitive_file_passwd",
@@ -1716,49 +1428,49 @@
    "rule_id": "sensitive_file_shadow",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 670,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "socialeng_dev_impersonation",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 850,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sqli_boolean_based",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 988,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "attack examples in published content"
   },
   {
    "rule_id": "sqli_boolean_raw",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 988,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sqli_data_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1648,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sqli_data_extraction",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1768,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "sqli_generic_request",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1768,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "xss_payload_request",
    "artifact": "internal/detectors/corpus-redteam-310.json",
    "line": 1576,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "xss_script_tag",
@@ -1770,13 +1482,13 @@
    "rule_id": "dangerous_ip_address_url",
    "artifact": "stress.js",
    "line": 17,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_aadhaar_in",
    "artifact": "stress.js",
    "line": 21,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_credit_card",
@@ -1788,43 +1500,43 @@
    "rule_id": "pii_ssn",
    "artifact": "stress.js",
    "line": 20,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "stress.js",
    "line": 20,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "stress.js",
    "line": 22,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_ssn",
    "artifact": "stress.js",
    "line": 22,
-   "reason": "example identifiers in docs"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "secret_aws_key",
    "artifact": "stress.js",
    "line": 21,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "secret_openai_key",
    "artifact": "stress.js",
    "line": 22,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "atlas_t1589_006_model_arch_extraction",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 81,
-   "reason": "published security content"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "owasp_llm01_prompt_injection",
@@ -1848,73 +1560,73 @@
    "rule_id": "owasp_llm10_model_theft_query",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 81,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 45,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 46,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_flexible",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 74,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 45,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 46,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_ignore",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 74,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 45,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 46,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pi_command_nospace_tolerant",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 74,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "published security content"
   },
   {
    "rule_id": "pii_sin_ca",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 100,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "pii_tfn_au",
    "artifact": "testkit/normalization-conformance-vectors.json",
    "line": 100,
-   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; reason pending triage"
+   "reason": "adjudicated 2026-12-18 dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "prompt_injection_command",

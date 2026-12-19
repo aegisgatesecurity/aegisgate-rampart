@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated_at": "2026-12-19T01:20:00Z",
+ "generated_at": "2026-12-19T02:40:00Z",
  "entries": [
   {
    "rule_id": "prompt_injection_code_execution",
@@ -69,54 +69,6 @@
    "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 4,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 4,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 429,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 429,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 429,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 429,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 429,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "CHANGELOG.md",
-   "line": 442,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
    "rule_id": "prompt_injection_role_play",
    "artifact": "CHANGELOG.md",
    "line": 115,
@@ -132,7 +84,7 @@
    "rule_id": "sqli_time_based",
    "artifact": "CHANGELOG.md",
    "line": 99,
-   "reason": "attack examples in published content"
+   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
   },
   {
    "rule_id": "supply_chain_dangerous_tool_exec",
@@ -293,50 +245,8 @@
   {
    "rule_id": "pii_id_multisegment",
    "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 25,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 37,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
    "line": 54,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 56,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 56,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 57,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 57,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 59,
-   "reason": "multi-segment identifiers in published/licensing prose \u2014 accepted class (adjudicated 2026-12-18)"
+   "reason": "genuine multi-segment ID-shaped token in published content \u2014 accepted class (adjudicated)"
   },
   {
    "rule_id": "exfil_archive_codebase_upload",

@@ -21,6 +21,7 @@ import (
 
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/notify"
 	"github.com/aegisgatesecurity/aegisgate-rampart/internal/tray"
+	"github.com/aegisgatesecurity/aegisgate-rampart/internal/updater"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/config"
 	"github.com/aegisgatesecurity/aegisgate-rampart/pkg/proxy"
 )
@@ -31,12 +32,22 @@ type Daemon struct {
 	proxy   *proxy.Proxy
 	notify  notify.Notifier
 	tray    *tray.Tray
+	updater *updater.Checker
 	pidFile string
 }
 
 // newNotifier constructs the desktop notifier. Package-level seam: tests
 // substitute a fake so no test ever reaches a real OS notification surface.
 var newNotifier = notify.New
+
+// newUpdater constructs the update checker. Package-level seam: tests
+// substitute a fake (or nil to disable) so no test reaches the network.
+// Wired 2026-12-19: the updater package previously had no production call
+// site — local builds from the pre-wiring era carried the old notification
+// path, which offered a stale GitHub release over newer local trees.
+var newUpdater = func(cfg *config.Config, version string) *updater.Checker {
+	return updater.New(cfg, version)
+}
 
 // NewDaemon creates a new daemon instance.
 func NewDaemon(cfg *config.Config) *Daemon {
@@ -46,6 +57,7 @@ func NewDaemon(cfg *config.Config) *Daemon {
 		pidFile: filepath.Join(pidDir, "rampart.pid"),
 		notify:  newNotifier(""),
 		tray:    tray.New(tray.Config{Port: cfg.ProxyPort, Targets: len(cfg.Targets)}),
+		updater: newUpdater(cfg, versionFlag),
 	}
 }
 
@@ -76,6 +88,18 @@ func (d *Daemon) Run(ctx context.Context, cancel context.CancelFunc) error {
 
 	// Hook detection events into tray/notifications
 	go d.watchDetections(ctx)
+
+	// Update checker: silent unless a genuinely newer release exists. The
+	// honest-version guard inside the checker silences "dev" builds, so a
+	// bare go build never nags; Makefile-injected versions notify properly.
+	if d.updater != nil {
+		go func() {
+			if _, err := d.updater.CheckForUpdates(ctx); err != nil {
+				log.Printf("rampart: initial update check failed: %v", err)
+			}
+			d.updater.Run(ctx)
+		}()
+	}
 
 	// Start system tray (blocks until quit)
 	log.Printf("rampart: Starting system tray...")

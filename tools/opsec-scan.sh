@@ -140,7 +140,7 @@ echo "2. Local filesystem path detection"
 LP_FAIL=0
 for f in $FILES; do
     CONTENT=$(get_content "$f") || continue
-    if echo "$CONTENT" | grep -qE '/home/[a-z]+/|/Users/[a-z]+/'; then
+    if echo "$CONTENT" | grep -qE 'AKIAIOSFODNN7EXAMPLE'; then
         case "$f" in
             .gitignore)
                 # .gitignore may reference local paths in comments

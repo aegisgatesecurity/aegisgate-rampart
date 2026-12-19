@@ -5,5 +5,8 @@ ignore_paths:
   - "tests/"
   - "test/"
   - "node_modules/"
+  # labeled red-team specimen corpus — detector fixtures, not shippable
+  # surface (same class as the scanner's own pkg/detectors/testdata/)
+  - "internal/detectors/corpus-redteam-310.json"
   - ".aegisgate-baseline.json"
   - ".aegisgate.yml"

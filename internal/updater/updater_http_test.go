@@ -20,7 +20,9 @@ func TestGetLatestRelease_HTTP(t *testing.T) {
 			t.Error("request missing required headers")
 		}
 		w.Header().Set("Content-Type", "application/json")
-		w.Write([]byte(`{"tag_name":"v0.12.1","name":"0.12.1","html_url":"https://example.com/rel","body":"notes","prerelease":false}`))
+		if _, err := w.Write([]byte(`{"tag_name":"v0.12.1","name":"0.12.1","html_url":"https://example.com/rel","body":"notes","prerelease":false}`)); err != nil {
+			t.Errorf("write response: %v", err)
+		}
 	}))
 	defer srv.Close()
 

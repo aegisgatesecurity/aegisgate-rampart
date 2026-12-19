@@ -142,22 +142,34 @@ func TestCheckForUpdates_RateLimit(t *testing.T) {
 
 	ctx := context.Background()
 
-	// First check should proceed (but may fail due to network)
-	_, err := checker.CheckForUpdates(ctx)
-	// Don't fail on network errors in test
-	if err != nil {
-		t.Logf("✓ CheckForUpdates() called (network error expected in test): %v", err)
+	// Deterministic fetch: stub the release seam (same pattern as the
+	// failure tests) — no network, no timing. Previously this test called
+	// the real GitHub API and t.Skip'd when the first check did not
+	// complete, which skipped silently on slow CI runners and dropped
+	// the package under the 90% coverage floor (flaky red, 2026-12-19).
+	origFetch := getLatestReleaseFn
+	getLatestReleaseFn = func(*Checker, context.Context) (*GitHubRelease, error) {
+		return &GitHubRelease{TagName: "v9.9.9"}, nil
+	}
+	t.Cleanup(func() { getLatestReleaseFn = origFetch })
+
+	// First check should proceed (stubbed — always completes).
+	if _, err := checker.CheckForUpdates(ctx); err != nil {
+		t.Fatalf("first CheckForUpdates: %v", err)
 	}
 
-	// Second check should be rate-limited
+	// Second check must be rate-limited: the stub never runs, and
+	// lastCheck was set by the first call.
 	lastCheck := checker.GetLastCheck()
 	if lastCheck.IsZero() {
-		t.Skip("Skipping rate limit test (first check didn't complete)")
+		t.Fatal("lastCheck not set after first check")
 	}
-
-	_, err = checker.CheckForUpdates(ctx)
-	if err != nil {
-		t.Logf("✓ Rate limiting working: %v", err)
+	info2, err2 := checker.CheckForUpdates(ctx)
+	if err2 != nil || info2 != nil {
+		t.Errorf("second CheckForUpdates should be rate-limited (nil, nil), got (%v, %v)", info2, err2)
+	}
+	if !checker.GetLastCheck().Equal(lastCheck) {
+		t.Error("rate-limited check must not advance lastCheck")
 	}
 }
 

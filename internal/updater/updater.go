@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"runtime"
 	"strconv"
@@ -100,6 +101,19 @@ func New(cfg *config.Config, version string) *Checker {
 
 // CheckForUpdates checks GitHub for new releases
 func (c *Checker) CheckForUpdates(ctx context.Context) (*UpdateInfo, error) {
+	// Honest-version guard (2026-12-19): an unparseable or placeholder
+	// current version ("dev" from a bare go build) cannot be compared. The
+	// old string-fallback offered the latest GitHub tag over ANY unparseable
+	// local version — a stale release advertised as an update, sometimes a
+	// downgrade. Silence, with a log, is the honest answer.
+	if parseSemver(c.currentVersion) == nil {
+		if c.lastFailureLog.IsZero() || time.Since(c.lastFailureLog) > defaultFailureLogInterval {
+			log.Printf("updater: current version %q is not semver — update check disabled (build with -X main.versionFlag or the Makefile)", c.currentVersion)
+			c.lastFailureLog = time.Now()
+		}
+		return nil, nil
+	}
+
 	// Rate limit checks
 	if time.Since(c.lastCheck) < c.checkInterval {
 		return nil, nil // Too soon
@@ -142,9 +156,15 @@ func (c *Checker) CheckForUpdates(ctx context.Context) (*UpdateInfo, error) {
 	return info, nil
 }
 
+// releasesAPIBase is the GitHub API base URL. Seam so tests can point the
+// real HTTP path at an httptest server — deterministic, no network
+// (2026-12-19: the real call was only covered by accident, via a network
+// call in a test that flaked on slow CI runners).
+var releasesAPIBase = "https://api.github.com"
+
 // getLatestRelease fetches the latest release from GitHub
 func (c *Checker) getLatestRelease(ctx context.Context) (*GitHubRelease, error) {
-	url := "https://api.github.com/repos/aegisgatesecurity/aegisgate-rampart/releases/latest"
+	url := releasesAPIBase + "/repos/aegisgatesecurity/aegisgate-rampart/releases/latest"
 
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {

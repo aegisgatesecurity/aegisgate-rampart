@@ -66,7 +66,30 @@ fi
 echo "=== AegisGate Platform OPSEC scan ($LABEL files) ==="
 echo
 
-# Helper: get file content, filtering out binary files and null bytes
+# Content file: every classification grep runs against this file, NEVER through a
+# pipe. Rationale (2026-12-20 flake, run 50597570611): under `set -o pipefail`,
+# `gq -q` makes echo vulnerable to SIGPIPE when grep -q closes
+# the pipe early on a match; echo's exit 141 then turns a SUCCESSFUL match into a
+# non-zero pipeline status. On a detection check that is a silent false negative;
+# on an exemption check (negated with `!`) it inverts into a FALSE FAIL -- the
+# exact CI flake. File-based greps have no pipe to break.
+CF=$(mktemp /tmp/opsec-content.XXXXXX)
+trap 'rm -f "$CF"' EXIT
+
+# gq <grep args...> -- grep against $CF with fail-loud semantics.
+# 0 = match, 1 = no match, >=2 = internal error -> the scan is INCONCLUSIVE and
+# must abort rather than misclassify (the monitoring doctrine: fail loudly).
+gq() {
+    grep "$@" "$CF"
+    local rc=$?
+    if [ "$rc" -ge 2 ]; then
+        echo "OPSEC-ABORT: internal grep error (rc=$rc) while classifying -- scan inconclusive, refusing to classify" >&2
+        exit 2
+    fi
+    return "$rc"
+}
+
+# Helper: load file content into $CF, filtering out binary files and null bytes
 get_content() {
     local f="$1"
     # Skip binary file extensions
@@ -75,13 +98,11 @@ get_content() {
             return 1
             ;;
     esac
-    # Try to get content; if git show fails or content has null bytes, skip
-    local content
-    content=$(git show ":$f" 2>/dev/null | tr -d '\0' || true)
-    if [ -z "$content" ]; then
+    # Load content; if git show fails or the file is empty, skip
+    git show ":$f" 2>/dev/null | tr -d '\0' > "$CF" || true
+    if [ ! -s "$CF" ]; then
         return 1
     fi
-    echo "$content"
     return 0
 }
 
@@ -98,29 +119,29 @@ for f in $FILES; do
     # Check for .pem / .key / .priv extensions
     case "$f" in
         *.pem|*.key|*.priv|*.pkcs12|*.p12|*.pfx|*.jks)
-            CONTENT=$(get_content "$f") || continue
-            if echo "$CONTENT" | grep -qF 'BEGIN PRIVATE KEY'; then
+            get_content "$f" || continue
+            if gq -qF 'BEGIN PRIVATE KEY'; then
                 log_fail "$f contains a private key block"
                 PK_FAIL=$((PK_FAIL+1))
-            elif echo "$CONTENT" | grep -qF 'BEGIN RSA PRIVATE KEY'; then
+            elif gq -qF 'BEGIN RSA PRIVATE KEY'; then
                 log_fail "$f contains an RSA private key block"
                 PK_FAIL=$((PK_FAIL+1))
-            elif echo "$CONTENT" | grep -qF 'BEGIN CERTIFICATE'; then
+            elif gq -qF 'BEGIN CERTIFICATE'; then
                 log_warn "$f is a certificate file — verify this should be public"
                 PK_WARN=$((PK_WARN+1))
             fi
             ;;
     esac
     # Check content regardless of extension
-    CONTENT=$(get_content "$f") || continue
-    if echo "$CONTENT" | grep -qF 'BEGIN PRIVATE KEY' || echo "$CONTENT" | grep -qF 'BEGIN RSA PRIVATE KEY'; then
+    get_content "$f" || continue
+    if gq -qF 'BEGIN PRIVATE KEY' || gq -qF 'BEGIN RSA PRIVATE KEY'; then
         # Exclude files that reference PEM headers in documentation/examples/regex definitions
         case "$f" in
             README.md|src/detectors/regex/secrets.js|test/unit/regex-secrets.test.mjs|tools/opsec-scan.sh) continue ;;
             # Platform test files use example certs for TLS/cert initialization testing
             pkg/certinit/certinit_coverage_test.go|pkg/ioc/ioc_inpkg_test.go|pkg/response/detectors/detectors_test.go|pkg/response/secret_detector_test.go|upstream/aegisgate/pkg/ml/advanced_ml_test.go|upstream/aegisgate/pkg/scanner/pattern_test.go) continue ;;
             # Rampart test files use example certs for TLS/cert initialization testing
-            internal/certinit/certinit_comprehensive_test.go|internal/response/response_coverage_test.go) continue ;;
+            internal/certinit/certinit_comprehensive_test.go|internal/response/response_coverage_test.go|internal/response/response_comprehensive_test.go) continue ;;
         esac
         case "$f" in
             # Test regex definition files define patterns, not actual keys
@@ -139,8 +160,8 @@ echo
 echo "2. Local filesystem path detection"
 LP_FAIL=0
 for f in $FILES; do
-    CONTENT=$(get_content "$f") || continue
-    if echo "$CONTENT" | grep -qE '/home/[a-z]+/|/Users/[a-z]+/'; then
+    get_content "$f" || continue
+    if gq -qE '/home/[a-z]+/|/Users/[a-z]+/'; then
         case "$f" in
             .gitignore)
                 # .gitignore may reference local paths in comments
@@ -192,9 +213,9 @@ INTERNAL_DOCS=(
     "CONSOLIDATION-STATUS.md"
 )
 for f in $FILES; do
-    CONTENT=$(get_content "$f") || continue
+    get_content "$f" || continue
     for doc in "${INTERNAL_DOCS[@]}"; do
-        if echo "$CONTENT" | grep -qF "$doc"; then
+        if gq -qF "$doc"; then
             # Allow .gitignore to reference these
             case "$f" in
                 .gitignore) continue ;;
@@ -206,7 +227,7 @@ for f in $FILES; do
         fi
     done
     # Check for .plans/ references (internal planning dir)
-    if echo "$CONTENT" | grep -qE '\.plans/'; then
+    if gq -qE '\.plans/'; then
         case "$f" in
             .gitignore) continue ;;
             tools/opsec-scan.sh) continue ;;
@@ -214,7 +235,7 @@ for f in $FILES; do
         log_warn "$f references .plans/ (internal planning directory)"
     fi
     # Check for .workingdirectory/ references
-    if echo "$CONTENT" | grep -qE '\.workingdirectory/'; then
+    if gq -qE '\.workingdirectory/'; then
         case "$f" in
             .gitignore) continue ;;
             .github/workflows/*) continue ;;
@@ -232,8 +253,8 @@ echo
 echo "4. CWS / store identifier detection"
 CWS_FAIL=0
 for f in $FILES; do
-    CONTENT=$(get_content "$f") || continue
-    if echo "$CONTENT" | grep -qE 'Item\s+ID[:\s]+[a-zA-Z0-9]{20,}'; then
+    get_content "$f" || continue
+    if gq -qE 'Item\s+ID[:\s]+[a-zA-Z0-9]{20,}'; then
         log_fail "$f contains a CWS Item ID"
         CWS_FAIL=$((CWS_FAIL+1))
     fi
@@ -266,21 +287,21 @@ for f in $FILES; do
         # Platform test files use example GitHub tokens
         pkg/acp/acp_blocking_test.go|pkg/anomaly/anomaly_test.go|pkg/evaluator/sxc_corpus.go|pkg/lensbackend/privacy_boundary_test.go|upstream/aegisgate/pkg/scanner/scanner_benchmark_test.go) continue ;;
     esac
-    CONTENT=$(get_content "$f") || continue
+    get_content "$f" || continue
     # AWS access keys (exclude the well-known example key)
-    if echo "$CONTENT" | grep -qE 'AKIA[0-9A-Z]{16}'; then
-        if ! echo "$CONTENT" | grep -qE 'AKIAIOSFODNN7EXAMPLE'; then
+    if gq -qE 'AKIA[0-9A-Z]{16}'; then
+        if ! gq -qE 'AKIAIOSFODNN7EXAMPLE'; then
             log_fail "$f contains an AWS access key (non-example)"
             SEC_FAIL=$((SEC_FAIL+1))
         fi
     fi
     # GitHub tokens
-    if echo "$CONTENT" | grep -qE 'gh[pors]_[A-Za-z0-9_]{36,}'; then
+    if gq -qE 'gh[pors]_[A-Za-z0-9_]{36,}'; then
         log_fail "$f contains a GitHub token"
         SEC_FAIL=$((SEC_FAIL+1))
     fi
     # Generic password/secret patterns (high confidence only)
-    if echo "$CONTENT" | grep -qiE '(password|secret_key)\s*[:=]\s*["\x27][A-Za-z0-9_\-]{16,}["\x27]'; then
+    if gq -qiE '(password|secret_key)\s*[:=]\s*["\x27][A-Za-z0-9_\-]{16,}["\x27]'; then
         log_warn "$f may contain hardcoded credentials"
     fi
 done

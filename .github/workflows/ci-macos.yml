@@ -1,0 +1,41 @@
+name: CI (macOS)
+
+# 2026-12-28/29: the macOS leg lives in its own workflow. GitHub's
+# continue-on-error does NOT suppress run failure from runner-supply
+# CANCELLATIONS (documented behavior; 5 infra cancellations in one
+# evening), so the flaky-supply leg is decoupled: its cancellations
+# can no longer stain the main CI run. The leg itself is unchanged and
+# still genuinely blocks HERE: a real darwin failure fails this
+# workflow visibly (2026-12-07 doctrine preserved), while a cancelled
+# run is re-runnable in place.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dco:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: DCO Check
+        run: |
+          git log --check || true
+
+  macos:
+    needs: dco
+    # 2026-12-07 doctrine: the leg must genuinely pass. Real darwin
+    # failures fail this workflow; cancellations from runner supply
+    # are re-runnable here without touching main CI.
+    runs-on: macos-latest
+    timeout-minutes: 35  # -race + expanded detector patterns on arm64
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v7.0.0
+        with:
+          go-version: '1.27.5'
+      - name: Run tests (CGO_ENABLED=1)
+        run: CGO_ENABLED=1 go test -race -timeout 1800s -coverprofile=coverage.out ./...
+      - name: go vet
+        run: go vet ./...

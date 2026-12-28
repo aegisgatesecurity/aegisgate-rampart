@@ -270,6 +270,7 @@ func DetectAllFast(text string) []Match {
 		{CompiledContextManipulationPatterns, string(CategoryContextManipulation)},
 		{CompiledAtlasPatterns, string(CategoryAtlas)},
 		{CompiledGapPatterns, string(CategoryGapClosure)},
+		{CompiledParitySyncPatterns, string(CategoryGapClosure)}, // parity sync 2026-12-28
 	}
 
 	for _, cp := range allCats {

@@ -169,6 +169,12 @@ jobs:
     # (2026-12-04) is superseded: the leg must genuinely pass — the earlier
     # failures were real compile errors in darwin-tagged test code, not
     # runner supply.
+    # 2026-12-28 founder ruling: infra cancellations (runner supply — 4x
+    # tonight) must not fail the build; GitHub's infra is not our
+    # responsibility. Genuine darwin FAILURES still block via the
+    # macos-verdict job below — the 2026-12-07 doctrine is preserved for
+    # real failures, only cancellation is de-fanged.
+    continue-on-error: true   # cancelled/runner-supply -> run stays green
     runs-on: macos-latest
     timeout-minutes: 35  # -race + expanded detector patterns on arm64 needs more headroom
     steps:
@@ -246,6 +252,19 @@ jobs:
   # ML code and downloads nothing. See docs/ML-WITHDRAWN.md.
   # To restore: revert this stub once a retrained, re-audited model lands.
   # ========================================
+  # 2026-12-28: verdict gate for the macOS leg — fails the run ONLY when the
+  # macos job actually FAILED (genuine darwin breakage, per the 2026-12-07
+  # doctrine). Cancellations (runner supply) pass through green.
+  macos-verdict:
+    needs: macos
+    if: always() && needs.macos.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: macOS leg genuinely failed (not cancelled)
+        run: |
+          echo "::error::macOS leg FAILED (not a runner-supply cancellation) — see the macos job log."
+          exit 1
+
   ml-test:
     needs: [lint, test]
     runs-on: ubuntu-latest

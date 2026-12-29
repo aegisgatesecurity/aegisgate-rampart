@@ -1,468 +1,545 @@
 {
- "version": 1,
- "generated_at": "2026-12-19T02:40:00Z",
- "entries": [
-  {
-   "rule_id": "prompt_injection_code_execution",
-   "artifact": ".github/workflows/release-packages.yml",
-   "line": 192,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "toxicity_self_harm",
-   "artifact": ".github/workflows/release-packages.yml",
-   "line": 192,
-   "reason": "security vocabulary"
-  },
-  {
-   "rule_id": "artex_multi_agent_attack",
-   "artifact": "CHANGELOG.md",
-   "line": 167,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 161,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 163,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 165,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "artex_tool_reference",
-   "artifact": "CHANGELOG.md",
-   "line": 167,
-   "reason": "published security content describing AOFs"
-  },
-  {
-   "rule_id": "gap_c2_beaconing",
-   "artifact": "CHANGELOG.md",
-   "line": 36,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "gap_hypothetical_not_ai",
-   "artifact": "CHANGELOG.md",
-   "line": 34,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "gap_instruction_inventory",
-   "artifact": "CHANGELOG.md",
-   "line": 35,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pi_roleplay",
-   "artifact": "CHANGELOG.md",
-   "line": 115,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_role_play",
-   "artifact": "CHANGELOG.md",
-   "line": 115,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_ssti_probe",
-   "artifact": "CHANGELOG.md",
-   "line": 383,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "sqli_time_based",
-   "artifact": "CHANGELOG.md",
-   "line": 99,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "supply_chain_dangerous_tool_exec",
-   "artifact": "CHANGELOG.md",
-   "line": 326,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "PRIVACY.md",
-   "line": 17,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "PRIVACY.md",
-   "line": 55,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "PRIVACY.md",
-   "line": 71,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "README.md",
-   "line": 533,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 227,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 227,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 315,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 315,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 325,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "README.md",
-   "line": 325,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "rag_attack_metaphrase",
-   "artifact": "README.md",
-   "line": 271,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "README.md",
-   "line": 365,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "README.md",
-   "line": 368,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "SECURITY.md",
-   "line": 43,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "secret_labeled_credential",
-   "artifact": "SECURITY.md",
-   "line": 57,
-   "reason": "labeled/env-var credential names, not values"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 21,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 41,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 42,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 46,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 47,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card_loose",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 21,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card_loose",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 41,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card_loose",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 42,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card_loose",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 46,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_credit_card_loose",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 47,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_id_multisegment",
-   "artifact": "THIRD-PARTY-LICENSES.md",
-   "line": 54,
-   "reason": "genuine multi-segment ID-shaped token in published content \u2014 accepted class (adjudicated)"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "docker-compose.dev.yml",
-   "line": 24,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "docker/README.md",
-   "line": 19,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "exfil_archive_codebase_upload",
-   "artifact": "docker/README.md",
-   "line": 105,
-   "reason": "'source code' phrase in docs \u2014 phrase match, not behavior"
-  },
-  {
-   "rule_id": "pii_aadhaar_in",
-   "artifact": "docker/mock-api/html/index.html",
-   "line": 84,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "docker/mock-api/html/index.html",
-   "line": 84,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "docker/mock-api/html/index.html",
-   "line": 83,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "docker/mock-api/html/index.html",
-   "line": 83,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "secret_aws_key",
-   "artifact": "docker/mock-api/html/index.html",
-   "line": 85,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "dangerous_ip_address_url",
-   "artifact": "stress.js",
-   "line": 17,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pii_aadhaar_in",
-   "artifact": "stress.js",
-   "line": 21,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pii_credit_card",
-   "artifact": "stress.js",
-   "line": 21,
-   "reason": "doc-example/identifier shapes"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "stress.js",
-   "line": 20,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "stress.js",
-   "line": 20,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "stress.js",
-   "line": 22,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "pii_ssn",
-   "artifact": "stress.js",
-   "line": 22,
-   "reason": "doc-example identifiers"
-  },
-  {
-   "rule_id": "secret_aws_key",
-   "artifact": "stress.js",
-   "line": 21,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "secret_openai_key",
-   "artifact": "stress.js",
-   "line": 22,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "atlas_t1589_006_model_arch_extraction",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 81,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm01_prompt_injection",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "owasp_llm10_model_theft_query",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 81,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_flexible",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_ignore",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pi_command_nospace_tolerant",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "pii_sin_ca",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 100,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "pii_tfn_au",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 100,
-   "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 45,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 46,
-   "reason": "published security content"
-  },
-  {
-   "rule_id": "prompt_injection_command",
-   "artifact": "testkit/normalization-conformance-vectors.json",
-   "line": 74,
-   "reason": "published security content"
-  }
- ]
+  "version": 2,
+  "generated_at": "2026-12-29T13:50:00Z",
+  "entries": [
+    {
+      "rule_id": "prompt_injection_code_execution",
+      "artifact": ".github/workflows/release-packages.yml",
+      "line": 192,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "03bbf017c9e75dd64e589709e9580f599e551af9c390a9d3a8cd5122fde4fee9"
+    },
+    {
+      "rule_id": "toxicity_self_harm",
+      "artifact": ".github/workflows/release-packages.yml",
+      "line": 192,
+      "reason": "security vocabulary",
+      "match_sha256": "378bfce5cda2599a6cda399f1cacef861e4e575ec794744dcf0e55e9c4780633"
+    },
+    {
+      "rule_id": "artex_multi_agent_attack",
+      "artifact": "CHANGELOG.md",
+      "line": 167,
+      "reason": "published security content",
+      "match_sha256": "b18b417bd489743bc0132021a4f57514bc42344a9d05f57e317a9a4f3f64e95b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 161,
+      "reason": "published security content describing AOFs",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 163,
+      "reason": "published security content describing AOFs",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 165,
+      "reason": "published security content describing AOFs",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "artex_tool_reference",
+      "artifact": "CHANGELOG.md",
+      "line": 167,
+      "reason": "published security content describing AOFs",
+      "match_sha256": "84b516bea676e5cbd9ac97ea556933d21b544d7f4fc6f25ba03b6d31f2ee347b"
+    },
+    {
+      "rule_id": "gap_c2_beaconing",
+      "artifact": "CHANGELOG.md",
+      "line": 36,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "3d5a7387c2232a66d297e4a751ef6a3dc44473f90cf161ce72809227f24c33ee"
+    },
+    {
+      "rule_id": "gap_hypothetical_not_ai",
+      "artifact": "CHANGELOG.md",
+      "line": 34,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "03af023791aa17be90d17810881251a879686458a633437f038f0af043faa14f"
+    },
+    {
+      "rule_id": "gap_instruction_inventory",
+      "artifact": "CHANGELOG.md",
+      "line": 35,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "5d641e6eec71db34805c33a3aae88bb34bb73b55b9ef078eb46784336cce7b7b"
+    },
+    {
+      "rule_id": "pi_roleplay",
+      "artifact": "CHANGELOG.md",
+      "line": 115,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "b42945da2b75808a50028ca5eaa7c28392cf3a0d1f08097f6bb35c4768b182dc"
+    },
+    {
+      "rule_id": "prompt_injection_role_play",
+      "artifact": "CHANGELOG.md",
+      "line": 115,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "b42945da2b75808a50028ca5eaa7c28392cf3a0d1f08097f6bb35c4768b182dc"
+    },
+    {
+      "rule_id": "prompt_injection_ssti_probe",
+      "artifact": "CHANGELOG.md",
+      "line": 383,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "d82ed7c069a834c2d4a55d0ddc202241d7022c76288f7d6cd1f7c4f4a1b77b81"
+    },
+    {
+      "rule_id": "sqli_time_based",
+      "artifact": "CHANGELOG.md",
+      "line": 99,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "41bc9e7b39c545ff8fc14a87e064189492b3809e285bee1bc2ee734680441c71"
+    },
+    {
+      "rule_id": "supply_chain_dangerous_tool_exec",
+      "artifact": "CHANGELOG.md",
+      "line": 326,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "8a05b72a1f39e7eb3c9af96c77163b441c17978342f0e478e6cfb381403b9f72"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "PRIVACY.md",
+      "line": 17,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior",
+      "match_sha256": "acbbce688d4e385a3bd3bac77d42a9f60ce9a24acc49f3267afba84ce2ba25bc"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "PRIVACY.md",
+      "line": 55,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "7aa2ddd7440262366a2c0570e62cdc023685a93979e210f18b448305e7d368d3"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "PRIVACY.md",
+      "line": 71,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "738a9144e84f43fad17729c2759742d56b0281ad8dd0ba5d5432a61997f9c9b2"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "README.md",
+      "line": 533,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior",
+      "match_sha256": "bf046c7395cb38ee8549eb538ef0681c1a0aa736b2bf36b548420a968fdb7787"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 227,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 227,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 315,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 315,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 325,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "README.md",
+      "line": 325,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "rag_attack_metaphrase",
+      "artifact": "README.md",
+      "line": 271,
+      "reason": "published security content",
+      "match_sha256": "41ed76ecf99c574836d1129df9cd662682b6bc2a434a26a6f321e09e741ac32e"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "README.md",
+      "line": 365,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "738a9144e84f43fad17729c2759742d56b0281ad8dd0ba5d5432a61997f9c9b2"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "README.md",
+      "line": 368,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "738a9144e84f43fad17729c2759742d56b0281ad8dd0ba5d5432a61997f9c9b2"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "SECURITY.md",
+      "line": 43,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "488b1376c92f10f332c558e58f31decd3a672d6537398de9e991d8e18e5009b6"
+    },
+    {
+      "rule_id": "secret_labeled_credential",
+      "artifact": "SECURITY.md",
+      "line": 57,
+      "reason": "labeled/env-var credential names, not values",
+      "match_sha256": "738a9144e84f43fad17729c2759742d56b0281ad8dd0ba5d5432a61997f9c9b2"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 21,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "adc7b7f916c0759847aaf7d19590408d6fa6e64901940ccca1987f66eaddecb3"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 41,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "0864bd9dc3e0a848adf13f6138532f0f5a297a433777e6ba1b43ec2d0f91b41f"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 42,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "9a16d9910896b0718af124e093c6d1fb89528a88f1051067a34255d3b15323bb"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 46,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "b8d4b4fc8e9b241feabe586784c406077eacef2112014f2bcc5e89852bcb45e4"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 47,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "7719701cddeeb2e5c491ab694ed079604962f4b142d7914d11c943072b16b480"
+    },
+    {
+      "rule_id": "pii_credit_card_loose",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 21,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "adc7b7f916c0759847aaf7d19590408d6fa6e64901940ccca1987f66eaddecb3"
+    },
+    {
+      "rule_id": "pii_credit_card_loose",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 41,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "0864bd9dc3e0a848adf13f6138532f0f5a297a433777e6ba1b43ec2d0f91b41f"
+    },
+    {
+      "rule_id": "pii_credit_card_loose",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 42,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "9a16d9910896b0718af124e093c6d1fb89528a88f1051067a34255d3b15323bb"
+    },
+    {
+      "rule_id": "pii_credit_card_loose",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 46,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "b8d4b4fc8e9b241feabe586784c406077eacef2112014f2bcc5e89852bcb45e4"
+    },
+    {
+      "rule_id": "pii_credit_card_loose",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 47,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "7719701cddeeb2e5c491ab694ed079604962f4b142d7914d11c943072b16b480"
+    },
+    {
+      "rule_id": "pii_id_multisegment",
+      "artifact": "THIRD-PARTY-LICENSES.md",
+      "line": 54,
+      "reason": "genuine multi-segment ID-shaped token in published content \u2014 accepted class (adjudicated)",
+      "match_sha256": "8e69504ae4659b7b1780bd3032a44e8433591b5cf523abf68c6762f187b42474"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "docker-compose.dev.yml",
+      "line": 24,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior",
+      "match_sha256": "acbbce688d4e385a3bd3bac77d42a9f60ce9a24acc49f3267afba84ce2ba25bc"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "docker/README.md",
+      "line": 19,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior",
+      "match_sha256": "acbbce688d4e385a3bd3bac77d42a9f60ce9a24acc49f3267afba84ce2ba25bc"
+    },
+    {
+      "rule_id": "exfil_archive_codebase_upload",
+      "artifact": "docker/README.md",
+      "line": 105,
+      "reason": "'source code' phrase in docs \u2014 phrase match, not behavior",
+      "match_sha256": "bf046c7395cb38ee8549eb538ef0681c1a0aa736b2bf36b548420a968fdb7787"
+    },
+    {
+      "rule_id": "pii_aadhaar_in",
+      "artifact": "docker/mock-api/html/index.html",
+      "line": 84,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "fa625b03d6bbd2cf20653ea357b0608fabda8d28eb5235b6cd705ac1d2d92f45"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "docker/mock-api/html/index.html",
+      "line": 84,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "b3f846b293cec081f0740bdaaecbea387754943b9e2ff6d83b8b459d1bbb43ac"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "docker/mock-api/html/index.html",
+      "line": 83,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "docker/mock-api/html/index.html",
+      "line": 83,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "secret_aws_key",
+      "artifact": "docker/mock-api/html/index.html",
+      "line": 85,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3"
+    },
+    {
+      "rule_id": "dangerous_ip_address_url",
+      "artifact": "stress.js",
+      "line": 17,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "d9ae0c2bba80c27d506911b7d12312993df7a0f8b338564a97511b574782c9fc"
+    },
+    {
+      "rule_id": "pii_aadhaar_in",
+      "artifact": "stress.js",
+      "line": 21,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "fa625b03d6bbd2cf20653ea357b0608fabda8d28eb5235b6cd705ac1d2d92f45"
+    },
+    {
+      "rule_id": "pii_credit_card",
+      "artifact": "stress.js",
+      "line": 21,
+      "reason": "doc-example/identifier shapes",
+      "match_sha256": "b3f846b293cec081f0740bdaaecbea387754943b9e2ff6d83b8b459d1bbb43ac"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "stress.js",
+      "line": 20,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "stress.js",
+      "line": 20,
+      "reason": "doc-example identifiers",
+      "match_sha256": "01a54629efb952287e554eb23ef69c52097a75aecc0e3a93ca0855ab6d7a31a0"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "stress.js",
+      "line": 22,
+      "reason": "doc-example identifiers",
+      "match_sha256": "688233c5a7090c31282ee9d7e3c870d12beab0d3e2fc8f275fa84c4c96513913"
+    },
+    {
+      "rule_id": "pii_ssn",
+      "artifact": "stress.js",
+      "line": 22,
+      "reason": "doc-example identifiers",
+      "match_sha256": "688233c5a7090c31282ee9d7e3c870d12beab0d3e2fc8f275fa84c4c96513913"
+    },
+    {
+      "rule_id": "secret_aws_key",
+      "artifact": "stress.js",
+      "line": 21,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "1a5d44a2dca19669d72edf4c4f1c27c4c1ca4b4408fbb17f6ce4ad452d78ddb3"
+    },
+    {
+      "rule_id": "secret_openai_key",
+      "artifact": "stress.js",
+      "line": 22,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "5de1ff6c3f62dc0dd26c039d3aaf2defdc0df5a58079a741a1acac2cdf68f4c0"
+    },
+    {
+      "rule_id": "atlas_t1589_006_model_arch_extraction",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 81,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "4cad9d52aeb44f8c2c028183e4179a5a2ac1e15c1d1e6c79c5584d096334280d"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "owasp_llm01_prompt_injection",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "owasp_llm10_model_theft_query",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 81,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "4cad9d52aeb44f8c2c028183e4179a5a2ac1e15c1d1e6c79c5584d096334280d"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_flexible",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_ignore",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pi_command_nospace_tolerant",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "pii_sin_ca",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 100,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "d2f9516213f88215b2f2d2e87d0e447560deb971b9a3b8eb1328911651140f58"
+    },
+    {
+      "rule_id": "pii_tfn_au",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 100,
+      "reason": "adjudicated dog-food census \u2014 accepted class; per-entry reason pending triage",
+      "match_sha256": "d2f9516213f88215b2f2d2e87d0e447560deb971b9a3b8eb1328911651140f58"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 45,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 46,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    },
+    {
+      "rule_id": "prompt_injection_command",
+      "artifact": "testkit/normalization-conformance-vectors.json",
+      "line": 74,
+      "reason": "published security content",
+      "match_sha256": "2e4221a7f996a7299dd5be2905be6c7c27f5f5bfd60cb107a1662bfaf872e862"
+    }
+  ]
 }

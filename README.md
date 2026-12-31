@@ -12,7 +12,7 @@ HTTPS MITM proxy · 630 regex patterns · Monitor & Block modes · Zero telemetr
 **Found AegisGate useful? [Star the repo](https://github.com/aegisgatesecurity/aegisgate-rampart) ⭐ — it helps other teams discover AI security tooling.**
 
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/version-v0.12.1-brightgreen.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/tag/v0.12.1)
+[![Version](https://img.shields.io/github/v/release/aegisgatesecurity/aegisgate-rampart)](https://github.com/aegisgatesecurity/aegisgate-rampart/releases/latest)
 [![CI](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-95.2%25%20mean%20%7C%20all%20%E2%89%A590%25-brightgreen.svg)](#test-coverage)
 [![Security](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml/badge.svg)](https://github.com/aegisgatesecurity/aegisgate-rampart/actions/workflows/security.yml)

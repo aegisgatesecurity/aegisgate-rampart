@@ -9,10 +9,15 @@ name: CI (macOS)
 # workflow visibly (2026-12-07 doctrine preserved), while a cancelled
 # run is re-runnable in place.
 
+# 2026-12-31 founder ruling: the leg runs on push to main ONLY. GitHub's
+# documented behavior paints a CANCELLED job red on pull_request events no
+# matter what the workflow says (three runner-supply cancellations tonight,
+# zero genuine darwin failures), so the PR surface cannot be made truthful
+# for this leg. The doctrine survives at the merge boundary: a genuine
+# darwin failure turns main red and the macos-verdict gate names it.
 on:
   push:
     branches: [main]
-  pull_request:
 
 jobs:
   dco:

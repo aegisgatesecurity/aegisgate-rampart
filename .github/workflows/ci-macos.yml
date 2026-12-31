@@ -28,6 +28,14 @@ jobs:
     # 2026-12-07 doctrine: the leg must genuinely pass. Real darwin
     # failures fail this workflow; cancellations from runner supply
     # are re-runnable here without touching main CI.
+    # 2026-12-31: verdict gate restored from #122 (2026-12-28 founder
+    # ruling: GitHub's infra is not our responsibility) — the #123
+    # decoupling moved the leg here but left the gate behind, so
+    # runner-supply cancellations still stained PRs red (PR #125:
+    # cancelled at 15m against a 35m timeout, 0 failing steps).
+    # Cancellation now passes green; genuine darwin failure still
+    # blocks via macos-verdict below.
+    continue-on-error: true   # cancelled/runner-supply -> run stays green
     runs-on: macos-latest
     timeout-minutes: 35  # -race + expanded detector patterns on arm64
     steps:
@@ -39,3 +47,17 @@ jobs:
         run: CGO_ENABLED=1 go test -race -timeout 1800s -coverprofile=coverage.out ./...
       - name: go vet
         run: go vet ./...
+
+  # 2026-12-31: verdict gate for the macOS leg — fails the run ONLY when the
+  # macos job actually FAILED (genuine darwin breakage, per the 2026-12-07
+  # doctrine). Runner-supply cancellations pass green (#122's founder ruling:
+  # "GitHub's infra is not our responsibility").
+  macos-verdict:
+    needs: macos
+    if: always() && needs.macos.result == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - name: macOS leg genuinely failed (not cancelled)
+        run: |
+          echo "::error::macOS leg FAILED (not a runner-supply cancellation) — see the macos job log."
+          exit 1

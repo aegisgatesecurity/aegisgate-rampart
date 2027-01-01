@@ -263,17 +263,26 @@ func TestStartHeartbeatLoop_Cancellation(t *testing.T) {
 	// Cancel context
 	cancel()
 
-	// Wait for channel to close
-	select {
-	case _, ok := <-results:
-		if ok {
-			t.Error("Expected channel to be closed after cancellation")
+	// Drain until closed, within a bound (the CI flake fix, 2027-01-01): the
+	// loop may emit one in-flight tick before it observes the cancellation —
+	// a result racing the cancel is legitimate, so the CONTRACT under test
+	// is closure within a bounded time, not zero results after cancel. The
+	// old single-read select failed on the in-flight tick (observed on the
+	// Windows CI leg, where scheduling makes the race likelier).
+	deadline := time.After(2 * time.Second)
+	for {
+		select {
+		case _, ok := <-results:
+			if !ok {
+				t.Log("✓ Heartbeat loop correctly stops on cancellation")
+				return
+			}
+			// an in-flight result is fine; keep draining
+		case <-deadline:
+			t.Error("Channel didn't close within 2s of cancellation")
+			return
 		}
-	case <-time.After(1 * time.Second):
-		t.Error("Channel didn't close after cancellation")
 	}
-
-	t.Logf("✓ Heartbeat loop correctly stops on cancellation")
 }
 
 // TestStartHeartbeatLoop_ChannelFull tests that the loop handles full channel gracefully

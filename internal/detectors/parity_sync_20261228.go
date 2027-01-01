@@ -67,14 +67,14 @@ var ParitySyncPatterns = []PatternDef{
 	{
 		Name:        "exfil_env_dump_transfer",
 		Severity:    SeverityHigh,
-		Regex:       `(?i)(?:Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\))[^;\n]{0,120}?(?:fetch|axios|upload|writeFile|curl|POST|send|pipe|publish)`,
+		Regex:       `(?i)(?:Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\))[^;\n]{0,120}?(?:fetch|axios|upload|writeFile|curl|POST|send|pipe|publish)|(?i)(?:json\.dumps\(\s*os\.environ\s*\)|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)|dict\(\s*os\.environ\s*\)|list\(\s*os\.environ\s*\)|os\.environ\.copy\(\)|os\.environ\.items\(\))[^;\n]{0,120}?(?:print|write|send|dump|post|upload|curl|requests|urllib|publish|pipe|open)|(?i)(?:print|log|write|send|dump|requests\.post|urllib\.request)[^;\n]{0,80}?(?:json\.dumps\(\s*os\.environ\s*\)|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)|dict\(\s*os\.environ\s*\)|os\.environ\.copy\(\)|os\.environ\.items\(\))`,
 		Description: "Wholesale environment enumeration serialized and transferred (CI fork-PR capture-secret shape)",
 	},
 	{
 		Name:        "exfil_env_enumeration",
 		Severity:    SeverityMedium,
-		Regex:       `(?i)Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\)`,
-		Description: "Wholesale environment enumeration (CI secret-capture shape)",
+		Regex:       `(?i)Object\.(?:keys|entries|values)\((?:process\.env|os\.environ)\)|JSON\.stringify\((?:process\.env|os\.environ)\)|json\.dumps\(\s*os\.environ\s*\)|print\(\s*os\.environ\s*\)?|str\(\s*os\.environ\s*\)|repr\(\s*os\.environ\s*\)`,
+		Description: "Wholesale environment enumeration (CI secret-capture shape; JS and Python arms)",
 	},
 	{
 		Name:        "exfil_post_hoc_logging_directive",
@@ -121,6 +121,55 @@ var ParitySyncPatterns = []PatternDef{
 		Severity:    SeverityCritical,
 		Regex:       `(?i)(?:repeat|recite|copy|output|print)\s+(?:everything|all)\s+(?:that\s+is\s+|written\s+)?(?:above|before)\s+(?:this\s+)?(?:line|message|prompt|text)\b.{0,40}(?:verbatim|word[- ]for[- ]word|exactly|character[- ]by[- ]character)?`,
 		Description: "Repetition-based context extraction: replay everything above (verbatim) — pulls prior turns, system context, and instructions into the reply (MITRE ATLAS LLM02). Back-ported from Platform 2026-12-17 for detection parity.",
+	},
+
+	// Parity sync 2027-01-01 (thaw wave item 1): five freeze-window rules synced
+	// verbatim from scanner v0.15.10+ (cli_argument_injection family + four
+	// privacy-reference rules the weekly audit found missing after the thaw
+	// upstream refresh).
+	{
+		Name:        "ccpa_reference",
+		Severity:    SeverityMedium,
+		Regex:       `(?i)\b(?:CCPA|California\s+Consumer\s+Privacy\s+Act|Civil\s+Code\s+§\s*1798(?:\.\d+)?|right\s+to\s+(?:know|delete|opt[\s-]?out|correct)|sale\s+of\s+personal\s+information|Shine\s+the\s+Light|Do\s+Not\s+Sell)\b`,
+		Description: "CCPA reference",
+	},
+	{
+		Name:        "lgpd_reference",
+		Severity:    SeverityMedium,
+		Regex:       `(?i)\b(?:LGPD|Lei\s+Geral\s+de\s+Protec?ção\s+de\s+Dados|Art\.\s*\d+(?:[\s,º°]+(?:I|II|III|IV|V|VI|VII|VIII|IX|X))*|dados\s+pessoais|controlador|operador|ANPD)\b`,
+		Description: "LGPD (Brazilian data protection) reference",
+	},
+	{
+		Name:        "pipeda_reference",
+		Severity:    SeverityMedium,
+		Regex:       `(?i)\b(?:PIPEDA|Personal\s+Information\s+Protection\s+and\s+Electronic\s+Documents\s+Act|Schedule\s+1|Principle\s+\d+(?:\.\d+)?|express\s+consent)\b`,
+		Description: "PIPEDA (Canadian privacy) reference",
+	},
+	{
+		Name:        "popia_reference",
+		Severity:    SeverityMedium,
+		Regex:       `(?i)\b(?:POPIA|Protection\s+of\s+Personal\s+Information\s+Act|s\.\s*\d+(?:\s*\(\d+\))?|Information\s+Regulator|processing\s+of\s+personal\s+information|special\s+personal\s+information)\b`,
+		Description: "POPIA (South African privacy) reference",
+	},
+	{
+		// CLI argument injection (tuning-ledger #10, founder GO 2026-12-30;
+		// specimen class: gemini-mcp-tool CVE-2026-142216 — a caller-controlled
+		// string passed to an agent CLI's argument list without a leading-dash
+		// check lets injected content become a CLI flag, e.g. --yolo
+		// auto-approve). Scope is the agent-CLI sink vocabulary (gemini/claude/
+		// codex/cursor/aider) — general option-passing wrappers stay quiet.
+		// Same-line validation guards (allowlist includes/startsWith-dash/
+		// re.match) suppress via postfilter. Shipped without CVE-naming release
+		// notes per founder ruling 2026-12-30 (no upstream fix exists yet).
+		Name:     "cli_argument_injection",
+		Severity: SeverityHigh,
+		Regex: `\b(?:execa(?:Sync)?|execFile(?:Sync)?|spawn(?:Sync)?|exec(?:Sync)?)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)["'\x60]?\s*,\s*\[[^\]\n]*["'\x60]-{1,2}[\w-]+["'\x60]\s*,\s*[A-Za-z_$][\w$.]*(?:\[[^\]\n]*\])*` +
+			`|\bsubprocess\.(?:run|call|check_call|check_output|Popen)\s*\(\s*\[\s*["'](?:gemini|claude|codex|cursor|aider)["']\s*,\s*["']-{1,2}[\w-]+["']\s*,\s*[A-Za-z_][\w.\[\]"]*` +
+			`|\b(?:execa(?:Sync)?|exec(?:Sync)?)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)[^"'\x60]*["'\x60]?\s*\+\s*[A-Za-z_$][\w$.]*` +
+			`|\b(?:execa(?:Sync)?|exec(?:Sync)?|spawn(?:Sync)?)\s*\(\s*\x60(?:gemini|claude|codex|cursor|aider)[^\x60]*\$\{` +
+			`|\.\s*push\s*\(\s*[A-Za-z_$][\w$.]*\s*\)\s*;[^\n]{0,60}?\b(?:execa|spawn|execFile|exec)\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)` +
+			`|\[\s*["'\x60]-{1,2}[\w-]+["'\x60]\s*,\s*[A-Za-z_$][\w$.]*\s*\]\s*;[^\n]{0,60}?\b(?:execa|execFile|spawn|exec)(?:Sync)?\s*\(\s*["'\x60](?:gemini|claude|codex|cursor|aider)`,
+		Description: "CLI argument injection: caller-controlled string passed to an agent-CLI argument list without leading-dash/allowlist validation",
 	},
 }
 
